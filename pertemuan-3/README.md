@@ -1,460 +1,583 @@
-# Pertemuan 3 — Data Cleaning & Transformation
+# Pertemuan 3 — Python untuk Pengolahan Data
+
+## Slide Presentasi
+
+- [Bootcamp Data Engineering Nusacodes day3 (PDF)](./Bootcamp%20Data%20Engineering%20Nusacodes%20day3.pdf)
 
 ## Topik
 
-Data Cleaning & Transformation
-
-## Tujuan Pembelajaran
-
-- Memahami pentingnya membersihkan data sebelum digunakan untuk analisis atau pipeline.
-- Mengidentifikasi dan menangani missing values.
-- Menyeragamkan format data melalui normalisasi sederhana.
-- Mengubah data kategori menjadi bentuk yang dapat diproses oleh sistem.
-- Menggabungkan beberapa teknik transformasi melalui data wrangling dengan Pandas.
+Dari nol: kenalan dengan Python sampai mengolah tabel pakai pandas.
 
 ## Subtopik / Materi
 
-### 1. Pengantar Data Cleaning
+| No | Bagian | Isi |
+|---|---|---|
+| 01 | Kenalan dengan Python | Python itu apa, file `.py` vs `.ipynb`, Google Colab, dan pemakaiannya di dunia kerja |
+| 02 | Dasar Python | Variabel, tipe data, list, dictionary, `if`, `for`, dan fungsi |
+| 03 | Mengolah Data dengan pandas | Baca, intip, saring, bersihkan, kelompokkan, dan simpan tabel |
+| 04 | Mini ETL, Kuis & Tugas | Menggabungkan semuanya jadi ETL kecil, kenalan dengan error, dan tugas |
 
-Data cleaning adalah proses menemukan dan memperbaiki masalah pada data agar data lebih konsisten, lengkap, dan siap digunakan. Data yang berasal dari aplikasi, file CSV, atau input manual sering memiliki nilai kosong, format yang berbeda, duplikasi, atau penulisan kategori yang tidak seragam.
+## Isi Folder
 
-Contoh masalah yang umum ditemukan:
+| File | Isi |
+|---|---|
+| `data/penjualan.csv` | Data penjualan contoh (10 baris) yang dipakai sepanjang sesi |
+| `mini_etl.py` | Mini ETL dari slide dalam bentuk file `.py` |
+| `tugas3.ipynb` | Notebook Tugas 3 untuk dibuka di Google Colab |
 
-- Nilai kosong pada kolom penting.
-- Spasi tambahan pada teks.
-- Huruf besar dan kecil yang tidak konsisten.
-- Format tanggal yang berbeda.
-- Nilai numerik yang masih terbaca sebagai teks.
-- Kategori yang memiliki variasi penulisan, seperti `Jakarta`, `jakarta`, dan ` JAKARTA `.
-- Baris duplikat.
+---
 
-Tujuan cleaning bukan mengubah data secara sembarangan, tetapi membuat aturan transformasi yang jelas dan dapat dijelaskan.
+## 01 — Kenalan dengan Python
 
-### 2. Membuat DataFrame Contoh
+### Ingat Lagi: E-T-L dari Day 2
 
-Contoh berikut digunakan untuk mempraktikkan seluruh materi pada pertemuan ini:
+| Langkah | Artinya |
+|---|---|
+| **E — Extract: ambil** | Ambil data dari sumbernya: database, file, atau API. |
+| **T — Transform: olah** | Bersihkan dan rapikan datanya supaya siap dipakai. |
+| **L — Load: simpan** | Simpan hasilnya ke tempat tujuan, misalnya gudang data. |
+
+Hari ini kita belajar alat untuk mengerjakan ketiganya: Python. Di akhir sesi, kita bikin ETL kecil sendiri.
+
+### Python itu Apa?
+
+Python adalah bahasa untuk ngobrol sama komputer. Komputer itu seperti asisten yang sangat rajin tapi sangat polos: dia melakukan persis apa yang kamu tulis, baris demi baris, dari atas ke bawah. Tidak lebih, tidak kurang.
+
+Kode itu seperti resep masakan: ditulis langkah demi langkah, lalu dijalankan berurutan.
+
+```python
+# lines starting with # are notes,
+# the computer does not run them
+print("Halo, data!")
+print(1 + 2)
+```
+
+Hasil:
+
+```text
+Halo, data!
+3
+```
+
+`print()` artinya "tampilkan ke layar". Isi di dalam kurung yang akan ditampilkan.
+
+### Excel vs Python
+
+| | Excel | Python |
+|---|---|---|
+| Cara kerja | Klik-klik manual | Tulis langkahnya sekali dalam kode |
+| Data besar | Jutaan baris jadi berat dan lambat | Kuat mengolah data besar |
+| Besok diulang | Klik ulang dari awal | Tinggal jalankan lagi, bisa dijadwalkan otomatis |
+| Dicek orang lain | Susah tahu langkah apa saja yang dilakukan | Semua langkah tertulis jelas di kode |
+
+Excel tetap berguna. Python dipakai kalau pekerjaannya harus diulang terus atau datanya besar.
+
+### Kenapa Data Engineer Pakai Python?
+
+1. **Gampang dibaca** — perintahnya mirip bahasa Inggris sehari-hari: `print` (tampilkan), `if` (kalau), `for` (untuk setiap).
+2. **Gratis** — tidak perlu beli lisensi. Siapa saja bisa install dan pakai.
+3. **Alatnya banyak** — pandas untuk mengolah tabel, dlt untuk mengambil data, Airflow atau Dagster untuk menjadwalkan pipeline.
+4. **Bisa jalan otomatis** — script bisa dijadwalkan jalan sendiri setiap pagi, tanpa perlu ditunggui.
+
+Di dunia data, Python dan SQL adalah dua bahasa yang paling sering dipakai.
+
+### Ekstensi File Python: `.py` dan `.ipynb`
+
+Ekstensi adalah akhiran di nama file, setelah tanda titik. Dari akhiran itu komputer tahu jenis file dan aplikasi untuk membukanya: `laporan.xlsx` dibuka Excel, `materi.pdf` dibuka PDF reader. File Python punya dua jenis akhiran:
+
+- **File `.py` — script: isinya kode saja.** File teks biasa, dijalankan sekaligus dari atas sampai bawah lewat perintah `python etl_penjualan.py`.
+
+  ```python
+  # content of etl_penjualan.py
+  import pandas as pd
+  df = pd.read_csv("penjualan.csv")
+  print(df.shape)
+  ```
+
+- **File `.ipynb` — notebook: kode + catatan + hasil.** Singkatan dari IPython Notebook. Kodenya dipecah jadi sel-sel, dijalankan satu per satu, dan hasilnya ikut tersimpan.
+
+  ```python
+  df = pd.read_csv("penjualan.csv")
+  df.shape
+  ```
+
+  Hasil sel: `(10, 5)`
+
+Isi keduanya sama-sama kode Python. Bedanya ada di cara menyimpan dan cara menjalankannya.
+
+### Bedanya `.py` dan `.ipynb`
+
+| | `.py` (script) | `.ipynb` (notebook) |
+|---|---|---|
+| Isi file | Kode saja, berupa teks biasa | Kode, catatan, dan hasil jadi satu file (format JSON) |
+| Cara jalan | Sekaligus dari atas sampai bawah: `python nama_file.py` | Sel per sel, boleh diulang dan diubah kapan saja |
+| Hasilnya | Tampil di terminal, tidak ikut tersimpan di file | Tampil di bawah sel dan ikut tersimpan di file |
+| Dibuka pakai | VS Code, PyCharm, bahkan Notepad | Google Colab, Jupyter, VS Code |
+| Cocok untuk | Program yang jalan otomatis, misalnya pipeline data | Belajar, coba-coba, dan eksplorasi data |
+
+Hari ini kita pakai `.ipynb` di Colab karena paling enak untuk belajar: tulis sedikit, jalankan, langsung lihat hasilnya.
+
+### Google Colab itu Apa?
+
+Colab (Colaboratory) adalah layanan gratis dari Google untuk menulis dan menjalankan file `.ipynb` di dalam browser. Kodenya jalan di komputer milik Google, bukan di laptopmu. Gampangnya: Google Docs, tapi untuk kode Python.
+
+- **Gratis** — cukup akun Google, tidak perlu bayar atau install aplikasi apa pun.
+- **Tanpa install** — Python dan pandas sudah terpasang. Laptop kentang pun bisa.
+- **Tersimpan di Drive** — file `.ipynb` otomatis masuk Google Drive dan bisa dibagikan lewat link.
+- **Dua jenis sel** — `+ Code` untuk menulis kode, `+ Text` untuk catatan atau penjelasan.
+
+Kalau Colab didiamkan lama, sesinya putus dan isi variabel hilang. Tinggal jalankan ulang semua sel dari atas: **Runtime → Run all**.
+
+### Tempat Menulis Kode: Google Colab
+
+1. **Buka Colab** — ketik `colab.research.google.com` di browser.
+2. **Buat notebook** — login pakai akun Google, lalu klik **New notebook**.
+3. **Ketik kode** — tulis kode di kotak yang disebut sel.
+4. **Jalankan** — tekan **Shift + Enter**. Hasilnya muncul di bawah sel.
+
+```python
+print("Halo, Nusacodes!")
+```
+
+Hasil:
+
+```text
+Halo, Nusacodes!
+```
+
+Tidak perlu install apa pun. Cukup browser, internet, dan akun Google. Notebook tersimpan otomatis di Google Drive.
+
+### Di Dunia Kerja: Pipeline Pakai File `.py`
+
+1. **Coba di notebook** — cek data dan uji ide dulu di file `.ipynb`.
+2. **Pindah ke `.py`** — kode yang sudah benar dirapikan jadi file `.py`.
+3. **Simpan di Git** — setiap perubahan tercatat dan dicek rekan tim.
+4. **Jalan terjadwal** — Airflow atau Dagster menjalankan file `.py` setiap hari.
+
+Kenapa pakai `.py`?
+
+- **Jalan sendiri** — dijalankan mesin, tanpa orang klik sel satu per satu.
+- **Rapi di Git** — perubahan per baris kelihatan jelas.
+- **Bisa dipakai ulang** — fungsi di satu file bisa di-import file lain.
+- **Urutan pasti** — selalu dari atas ke bawah, tidak bisa lompat-lompat.
+
+```text
+# example project folder
+pipeline_penjualan/
+├── extract.py
+├── transform.py
+├── load.py
+└── main.py
+
+# run in the terminal:
+python main.py
+```
+
+Notebook tetap dipakai di kantor untuk coba-coba dan analisis. Yang jalan setiap hari di server hampir selalu file `.py`.
+
+---
+
+## 02 — Dasar Python
+
+Tujuh konsep kecil, satu per satu.
+
+### Variabel = Kotak Berlabel
+
+Labelnya adalah nama variabel, isinya adalah data. Mau pakai isinya? Panggil labelnya.
+
+```python
+nama = "Budi"
+umur = 20
+print(nama)
+print(umur)
+```
+
+Hasil:
+
+```text
+Budi
+20
+```
+
+- `nama = "Budi"` → simpan tulisan Budi ke kotak `nama`.
+- `umur = 20` → simpan angka 20 ke kotak `umur`.
+- `print(nama)` → tampilkan isi kotak `nama`.
+
+Tanda `=` di Python artinya "simpan ke dalam kotak", bukan "sama dengan" seperti di matematika.
+
+### Tipe Data = Jenis Isi Kotak
+
+Isi kotak ada jenisnya: angka, tulisan, atau jawaban ya/tidak. Komputer perlu tahu jenisnya supaya tidak salah mengolah.
+
+```python
+harga = 15000      # int
+berat = 2.5        # float
+kota = "Bandung"   # str
+lunas = True       # bool
+print(type(kota))
+```
+
+Hasil: `<class 'str'>`
+
+| Tipe | Isi |
+|---|---|
+| `int` | Angka bulat: 20, 15000 |
+| `float` | Angka desimal: 2.5 (pakai titik, bukan koma) |
+| `str` | Teks, selalu diapit tanda kutip: `"Bandung"` |
+| `bool` | Hanya `True` atau `False` |
+
+Angka di dalam tanda kutip itu teks: `"20" + "5"` hasilnya `"205"`, bukan 25.
+
+### List = Daftar Belanja
+
+Satu kotak berisi banyak barang yang berurutan. Urutannya dihitung mulai dari 0, bukan 1.
+
+```python
+belanja = ["telur", "beras", "gula"]
+print(belanja[0])
+print(len(belanja))
+belanja.append("kopi")
+print(belanja)
+```
+
+Hasil:
+
+```text
+telur
+3
+['telur', 'beras', 'gula', 'kopi']
+```
+
+- `belanja[0]` → ambil barang urutan pertama.
+- `len(belanja)` → hitung ada berapa barang.
+- `belanja.append("kopi")` → tambah barang di paling belakang.
+
+List ditulis pakai kurung siku `[ ]`, isinya dipisah koma.
+
+### Dictionary = Kartu Nama
+
+Setiap isi punya label sendiri: nama Budi, kota Bandung. Isinya diambil lewat label, bukan lewat nomor urut.
+
+```python
+orang = {"nama": "Budi", "kota": "Bandung"}
+print(orang["kota"])
+orang["kota"] = "Jakarta"
+print(orang["kota"])
+```
+
+Hasil:
+
+```text
+Bandung
+Jakarta
+```
+
+- `orang["kota"]` → ambil isi yang labelnya `kota`.
+- `orang["kota"] = "Jakarta"` → ganti isinya jadi Jakarta.
+
+Satu baris di tabel mirip dictionary: nama kolom = label, isi sel = isinya.
+
+### `if` = Kalau..., Maka...
+
+Kalau hujan, bawa payung. Kalau tidak hujan, pakai topi. Komputer memilih jalan berdasarkan syarat yang kamu tulis.
+
+```python
+nilai = 75
+if nilai >= 70:
+    print("Lulus")
+else:
+    print("Coba lagi")
+```
+
+Hasil: `Lulus`
+
+Jangan lupa titik dua (`:`) dan spasi menjorok di baris bawahnya. Dari jorokan itu Python tahu baris mana yang ikut `if`.
+
+### `for` = Lakukan untuk Setiap...
+
+Untuk setiap piring kotor, cuci. Kamu tidak menulis perintah cuci 10 kali: cukup tulis sekali, lalu diulang untuk setiap piring.
+
+```python
+harga = [10000, 25000, 5000]
+total = 0
+for h in harga:
+    total = total + h
+print(total)
+```
+
+Hasil: `40000`
+
+- `for h in harga:` → ambil isi list satu per satu, sebut `h`.
+- `total = total + h` → tambahkan ke total.
+- `print(total)` → setelah selesai, tampilkan total.
+
+Baris yang menjorok di bawah `for` akan diulang. `print(total)` tidak menjorok, jadi hanya jalan sekali di akhir.
+
+### Fungsi = Resep yang Bisa Dipakai Ulang
+
+Tulis resepnya sekali, beri nama, lalu pakai kapan saja. Bahan yang dimasukkan disebut parameter.
+
+```python
+def harga_diskon(harga, persen):
+    potongan = harga * persen / 100
+    return harga - potongan
+
+print(harga_diskon(50000, 10))
+```
+
+Hasil: `45000.0`
+
+- `def harga_diskon(...)` → buat resep bernama `harga_diskon`.
+- `harga, persen` → bahan-bahannya (parameter).
+- `return` → hasil akhir yang dikeluarkan.
+- `harga_diskon(50000, 10)` → pakai resepnya.
+
+`print()` dan `len()` juga fungsi, bedanya resepnya sudah disediakan Python. Hasilnya `45000.0` karena ada pembagian (`/`).
+
+---
+
+## 03 — Mengolah Data dengan pandas
+
+### pandas = Excel di dalam Python
+
+pandas adalah library (alat tambahan) Python untuk mengolah tabel. Tabelnya disebut **DataFrame**: kolom ke samping, baris ke bawah, persis seperti sheet Excel.
+
+```python
+import pandas as pd
+# pd = pandas nickname
+```
+
+Contoh DataFrame, 5 baris pertama [`data/penjualan.csv`](./data/penjualan.csv):
+
+| | tanggal | kota | produk | jumlah | harga |
+|---|---|---|---|---|---|
+| 0 | 2026-12-01 | Bandung | Kopi | 2 | 25000 |
+| 1 | 2026-12-01 | Jakarta | Teh | 1 | 15000 |
+| 2 | 2026-12-01 | Surabaya | Roti | 4 | 12000 |
+| 3 | 2026-12-02 | `" bandung"` | Kopi | 3 | 25000 |
+| 4 | 2026-12-02 | Jakarta | NaN | 2 | 12000 |
+
+Angka 0, 1, 2 di paling kiri disebut **index**: nomor baris otomatis dari pandas. `NaN` artinya kosong.
+
+Kita pakai data ini sampai akhir sesi. Lihat baris 3 dan 4: ada `" bandung"` (spasi di depan, huruf kecil) dan produk kosong. Nanti kita bersihkan.
+
+### Baca dan Intip Data
+
+```python
+df = pd.read_csv("penjualan.csv")
+df.head()
+df.shape
+df.info()
+```
+
+Hasil `df.shape` dan sebagian `df.info()`:
+
+```text
+(10, 5)
+ tanggal  10 non-null  object
+ kota     10 non-null  object
+ produk    9 non-null  object
+ jumlah   10 non-null  int64
+```
+
+| Perintah | Artinya |
+|---|---|
+| `read_csv("...")` | Buka file CSV jadi tabel, simpan ke kotak `df` |
+| `head()` | Intip 5 baris teratas |
+| `shape` | Ukuran tabel: (jumlah baris, jumlah kolom) |
+| `info()` | Daftar kolom, jenis isinya, dan berapa yang terisi |
+
+Kenapa `produk` cuma 9? Dari 10 baris, ada 1 produk yang kosong. `info()` membantu menemukan masalah seperti ini.
+
+**Tips:** di Colab, hanya baris terakhir dalam satu sel yang otomatis tampil. Taruh satu perintah per sel supaya semua hasilnya kelihatan.
+
+### Pilih Kolom dan Saring Baris
+
+```python
+df["kota"]                 # one column
+df[["kota", "harga"]]      # several columns (double square brackets)
+df[df["jumlah"] >= 3]      # filter: rows where jumlah is 3 or more
+```
+
+Baca `df[ syarat ]` sebagai "ambil baris dari `df` yang memenuhi syarat", sama seperti fitur Filter di Excel. Tanda pembanding: `==` sama dengan, `!=` tidak sama, `>` lebih dari, `>=` lebih dari atau sama.
+
+Hasil `df[df["jumlah"] >= 3]`:
+
+| | tanggal | kota | produk | jumlah | harga |
+|---|---|---|---|---|---|
+| 2 | 2026-12-01 | Surabaya | Roti | 4 | 12000 |
+| 3 | 2026-12-02 | `" bandung"` | Kopi | 3 | 25000 |
+| 8 | 2026-12-03 | Bandung | Teh | 5 | 15000 |
+
+`=` untuk menyimpan, `==` untuk membandingkan. Ini salah satu kesalahan yang paling sering dilakukan pemula.
+
+### Bersihkan Data
+
+```python
+df = df.drop_duplicates()                          # drop duplicate rows
+df["produk"] = df["produk"].fillna("Lainnya")      # fill empty products
+df["kota"] = df["kota"].str.strip().str.title()    # tidy up city names
+```
+
+| Masalah | Perintah | Penjelasan |
+|---|---|---|
+| Baris dobel | `drop_duplicates()` | Baris Jakarta, Teh, 2 Desember muncul dua kali. Yang kedua dibuang. |
+| Data kosong | `fillna("Lainnya")` | Produk yang kosong (`NaN`) diisi tulisan Lainnya. Untuk angka, bisa diisi 0. |
+| Tulisan tidak seragam | `str.strip().str.title()` | `" bandung"` jadi `"Bandung"`, `"SURABAYA"` jadi `"Surabaya"`. `strip` membuang spasi, `title` merapikan huruf besar. |
+
+Hasilnya: tabel dari 10 baris jadi 9 baris, tidak ada yang kosong, dan nama kota sudah seragam: Bandung, Jakarta, Surabaya.
+
+Data di dunia nyata sering kotor. Membersihkan data adalah bagian penting dari Transform.
+
+### Kelompokkan dan Hitung
+
+Bayangkan menyortir struk belanja: struk dikumpulkan jadi tumpukan per kota, lalu setiap tumpukan dijumlahkan. Di Excel ini namanya pivot table.
+
+```python
+# new column: total = jumlah x harga
+df["total"] = df["jumlah"] * df["harga"]
+# group by city, then sum
+per_kota = df.groupby("kota")["total"].sum()
+print(per_kota)
+```
+
+Hasil:
+
+```text
+kota
+Bandung     200000
+Jakarta     119000
+Surabaya     73000
+Name: total, dtype: int64
+```
+
+Baca `groupby` sebagai "kelompokkan `df` per kota, ambil kolom `total`, lalu jumlahkan". Selain `sum()`, ada juga `mean()` (rata-rata), `count()` (hitung banyaknya), serta `max()` / `min()` (paling besar / paling kecil).
+
+### Simpan Hasil + Contekan pandas
+
+```python
+per_kota.to_csv("penjualan_per_kota.csv")        # save the per-city result
+df.to_csv("penjualan_bersih.csv", index=False)   # index=False: row numbers are not saved
+```
+
+| Perintah | Artinya |
+|---|---|
+| `pd.read_csv("file.csv")` | Buka file CSV jadi tabel |
+| `df.head()` | Intip 5 baris teratas |
+| `df.shape` / `df.info()` | Ukuran tabel / daftar kolom dan isinya |
+| `df["kolom"]` | Ambil satu kolom |
+| `df[df["kolom"] > 10]` | Saring baris sesuai syarat |
+| `df.drop_duplicates()` / `fillna()` | Buang baris dobel / isi yang kosong |
+| `df.groupby("kolom")["x"].sum()` | Kelompokkan, lalu jumlahkan |
+| `df.to_csv("hasil.csv", index=False)` | Simpan tabel ke file CSV |
+
+---
+
+## 04 — Mini ETL, Kuis & Tugas
+
+### Mini ETL pakai Python
+
+Semua langkah tadi digabung jadi satu. Kodenya ada di [`mini_etl.py`](./mini_etl.py).
 
 ```python
 import pandas as pd
 
-data = pd.DataFrame({
-    "nama": ["Andi", "Budi", "Citra", "Dina", "Eko"],
-    "kota": [" Jakarta ", "jakarta", None, "Bandung", "Bandung"],
-    "kategori": ["Retail", "retail", "Corporate", None, "Corporate"],
-    "jumlah": [2, None, 5, 1, 3],
-    "harga": [100000, 150000, None, 75000, 200000],
-})
+# E: Extract (read the raw data)
+df = pd.read_csv("data/penjualan.csv")
 
-data.info()
-data.head()
+# T: Transform (clean, then total per city)
+df = df.drop_duplicates()
+df["produk"] = df["produk"].fillna("Lainnya")
+df["kota"] = df["kota"].str.strip().str.title()
+df["total"] = df["jumlah"] * df["harga"]
+per_kota = df.groupby("kota")["total"].sum()
+
+# L: Load (save the result)
+per_kota.to_csv("penjualan_per_kota.csv")
+print(per_kota)
 ```
 
-Sebelum melakukan transformasi, periksa nama kolom, tipe data, jumlah baris, dan nilai kosong pada setiap kolom.
-
-### 3. Handling Missing Values
-
-Missing values adalah nilai yang tidak tersedia atau tidak tercatat. Pada Pandas, missing values biasanya direpresentasikan sebagai `None` atau `NaN`.
-
-#### Mengidentifikasi missing values
-
-```python
-# Jumlah nilai kosong per kolom
-data.isna().sum()
-
-# Persentase nilai kosong per kolom
-persentase_kosong = data.isna().mean() * 100
-persentase_kosong
-```
-
-#### Menghapus baris yang kosong
-
-Gunakan `dropna()` jika baris tersebut tidak dapat digunakan tanpa nilai yang hilang.
-
-```python
-# Menghapus baris yang memiliki nilai kosong di kolom tertentu
-data_bersih = data.dropna(subset=["nama", "kota"])
-```
-
-Penghapusan baris perlu dilakukan dengan hati-hati karena dapat mengurangi jumlah data. Pastikan nilai yang dihapus memang tidak dapat diperbaiki atau tidak dibutuhkan.
-
-#### Mengisi missing values
-
-Gunakan `fillna()` jika nilai kosong masih dapat diisi dengan aturan tertentu.
-
-```python
-data["kota"] = data["kota"].fillna("Tidak diketahui")
-data["kategori"] = data["kategori"].fillna("Tidak diketahui")
-
-# Untuk angka, median sering digunakan agar tidak terlalu dipengaruhi nilai ekstrem
-data["jumlah"] = data["jumlah"].fillna(data["jumlah"].median())
-data["harga"] = data["harga"].fillna(data["harga"].median())
-```
-
-Pilihan penanganan missing values bergantung pada arti kolom dan kebutuhan bisnis:
-
-| Kondisi | Contoh penanganan |
-|---|---|
-| Baris tidak dapat digunakan tanpa nilai tersebut | Hapus baris dengan `dropna()` |
-| Nilai kosong berarti tidak ada informasi | Isi dengan label seperti `Tidak diketahui` |
-| Kolom numerik memiliki distribusi yang cukup stabil | Isi dengan rata-rata atau median |
-| Nilai dapat diketahui dari baris sebelumnya/berikutnya | Gunakan aturan pengisian berurutan |
-
-### 4. Normalisasi Data
-
-Dalam konteks cleaning, normalisasi adalah proses menyeragamkan format nilai agar data yang memiliki arti sama dapat dikenali sebagai nilai yang sama. Contohnya adalah menghapus spasi, menyeragamkan huruf, dan memperbaiki format teks.
-
-```python
-# Menghapus spasi di awal dan akhir, lalu menyeragamkan huruf
-data["kota"] = data["kota"].str.strip().str.title()
-data["kategori"] = data["kategori"].str.strip().str.title()
-```
-
-Setelah transformasi, nilai seperti ` Jakarta ` dan `jakarta` akan menjadi `Jakarta`.
-
-Normalisasi juga dapat digunakan untuk membersihkan kolom numerik yang terbaca sebagai teks:
-
-```python
-data["harga"] = pd.to_numeric(data["harga"], errors="coerce")
-```
-
-Parameter `errors="coerce"` mengubah nilai yang tidak dapat dikonversi menjadi `NaN`. Setelah itu, nilai tersebut perlu ditangani kembali menggunakan aturan missing values.
-
-### 5. Encoding Data Kategori
-
-Encoding adalah proses mengubah data kategori menjadi bentuk yang lebih mudah diproses oleh program atau sistem analitik.
-
-#### Label encoding sederhana
-
-Untuk kebutuhan transformasi dasar, kategori dapat dipetakan ke angka menggunakan dictionary.
-
-```python
-mapping_kategori = {
-    "Retail": 1,
-    "Corporate": 2,
-    "Tidak diketahui": 0,
-}
-
-data["kategori_kode"] = data["kategori"].map(mapping_kategori)
-```
-
-Mapping perlu dibuat secara eksplisit agar arti setiap angka tetap jelas.
-
-#### One-hot encoding
-
-One-hot encoding membuat satu kolom untuk setiap kategori.
-
-```python
-data_encoded = pd.get_dummies(
-    data,
-    columns=["kategori"],
-    prefix="kategori",
-    dtype=int,
-)
-```
-
-Hasilnya dapat berupa kolom seperti `kategori_Corporate` dan `kategori_Retail` dengan nilai `0` atau `1`.
-
-Pemilihan metode encoding bergantung pada tujuan penggunaan data:
-
-| Metode | Hasil | Cocok untuk |
+| Langkah | Perintah | Artinya |
 |---|---|---|
-| Mapping angka | Satu kolom berisi kode | Kategori sedikit dan mapping memiliki arti jelas |
-| One-hot encoding | Satu kolom untuk setiap kategori | Data kategori yang tidak memiliki urutan |
+| E · Extract | `read_csv` | Ambil data dari file `penjualan.csv` |
+| T · Transform | `drop_duplicates`, `fillna`, `str`, `groupby` | Bersihkan data, lalu hitung total per kota |
+| L · Load | `to_csv` | Simpan hasilnya ke file baru |
 
-### 6. Data Wrangling
+Inilah ETL dari day 2 dalam bentuk kode. Pipeline sungguhan di kantor alurnya sama, hanya sumber dan tujuannya lebih besar.
 
-Data wrangling adalah proses menggabungkan beberapa langkah untuk mengubah data mentah menjadi data yang lebih terstruktur dan siap digunakan. Langkahnya dapat meliputi memilih kolom, mengganti nama kolom, memfilter baris, membuat kolom baru, mengurutkan data, dan menghapus duplikasi.
+Cara menjalankan di laptop (opsional, Colab sudah cukup untuk sesi ini):
 
-Contoh alur data wrangling:
-
-```python
-hasil = data.copy()
-
-# Menyeragamkan teks
-hasil["kota"] = hasil["kota"].fillna("Tidak diketahui").str.strip().str.title()
-hasil["kategori"] = (
-    hasil["kategori"]
-    .fillna("Tidak diketahui")
-    .str.strip()
-    .str.title()
-)
-
-# Menangani nilai numerik yang kosong
-hasil["jumlah"] = hasil["jumlah"].fillna(hasil["jumlah"].median())
-hasil["harga"] = hasil["harga"].fillna(hasil["harga"].median())
-
-# Membuat kolom hasil perhitungan
-hasil["total"] = hasil["jumlah"] * hasil["harga"]
-
-# Menghapus duplikasi berdasarkan seluruh kolom
-hasil = hasil.drop_duplicates()
-
-# Mengurutkan berdasarkan nilai transaksi terbesar
-hasil = hasil.sort_values("total", ascending=False)
-
-hasil.head()
+```bash
+cd pertemuan-3
+pip install pandas
+python mini_etl.py
 ```
 
-Urutan transformasi perlu diperhatikan. Misalnya, kolom numerik sebaiknya dibersihkan dan dikonversi terlebih dahulu sebelum digunakan untuk perhitungan.
+### Error itu Wajar
 
-### 7. Validasi Setelah Cleaning
-
-Setelah proses cleaning dan transformation, lakukan pemeriksaan ulang untuk memastikan hasilnya sesuai harapan.
-
-```python
-hasil.info()
-hasil.isna().sum()
-hasil.duplicated().sum()
-hasil["kategori"].value_counts()
-```
-
-Pemeriksaan sederhana yang perlu dilakukan:
-
-- Apakah masih ada missing values pada kolom penting?
-- Apakah tipe data sudah sesuai?
-- Apakah ada baris duplikat?
-- Apakah nilai kategori sudah seragam?
-- Apakah hasil perhitungan masuk akal?
-- Apakah jumlah baris berubah sesuai dengan aturan yang dibuat?
-
-## Alur Praktik
-
-1. Membaca dataset menggunakan Pandas.
-2. Memeriksa struktur data dengan `info()`, `head()`, dan `isna().sum()`.
-3. Mengidentifikasi missing values.
-4. Memilih strategi untuk menghapus atau mengisi nilai kosong.
-5. Membersihkan spasi dan menyeragamkan format teks.
-6. Mengubah kolom numerik ke tipe data yang sesuai.
-7. Melakukan encoding pada kolom kategori.
-8. Membuat kolom hasil transformasi.
-9. Menghapus duplikasi dan mengurutkan data.
-10. Memvalidasi hasil akhir sebelum data digunakan pada tahap berikutnya.
-
-## Output Peserta
-
-- Dataset yang sudah dibersihkan dari missing values sesuai aturan yang ditentukan.
-- Kolom teks dengan format yang lebih konsisten.
-- Kolom kategori yang sudah di-encode.
-- Dataset hasil wrangling yang siap digunakan untuk proses berikutnya.
-- Catatan singkat mengenai aturan cleaning dan transformation yang digunakan.
-
-## Materi Tambahan: Data Platform dan Data Modelling
-
-Materi berikut memperkenalkan konsep yang digunakan ketika data hasil cleaning disimpan, dimodelkan, dan dikonsumsi untuk analisis. Fokusnya adalah memahami fungsi setiap komponen dan trade-off dasarnya, bukan membangun seluruh infrastrukturnya.
-
-### 8. Data Warehouse, Data Lake, dan Data Lakehouse
-
-#### Data Warehouse
-
-Data warehouse adalah sistem penyimpanan terstruktur untuk data yang sudah dibersihkan, terintegrasi, dan siap digunakan untuk analisis. Data biasanya memiliki schema yang jelas, aturan kualitas yang lebih ketat, serta diakses menggunakan SQL.
-
-Karakteristik data warehouse:
-
-- **Format:** data terstruktur sempurna.
-- **Skema:** validasi ketat saat penulisan.
-- **Fokus:** analitik BI operasional rutin.
-- **Karakteristik:** performa query sangat tinggi.
-- **Kelemahan:** biaya penyimpanan sangat mahal.
-
-Contoh platform: Snowflake, Google BigQuery, Amazon Redshift, Azure Synapse, dan ClickHouse.
-
-#### Data Lake
-
-Data lake adalah tempat penyimpanan data dalam skala besar yang dapat menampung data terstruktur, semi-terstruktur, maupun tidak terstruktur. Data dapat disimpan dalam bentuk mentah dan baru diberi schema ketika dibaca atau diproses.
-
-Karakteristik data lake:
-
-- **Format:** segala tipe data mentah.
-- **Skema:** validasi saat pemuatan.
-- **Fokus:** eksplorasi machine learning.
-- **Kelemahan:** rawan menjadi rawa data (_data swamp_).
-
-Data lake fleksibel dan relatif murah untuk menyimpan data mentah dalam skala besar, tetapi tetap membutuhkan tata kelola agar data mudah ditemukan, dipahami, dan dipercaya.
-
-#### Data Lakehouse
-
-Data lakehouse menyatukan dunia data lake dan data warehouse. Konsep ini mempertahankan penyimpanan yang murah serta fleksibel, kemudian menambahkan tata kelola dan dukungan transaksi.
-
-Karakteristik data lakehouse:
-
-- **Konsep:** storage murah plus tata kelola.
-- **Format:** Apache Iceberg atau Delta Lake.
-- **Keamanan:** dukungan penuh transaksi ACID.
-- **Hasil:** satu wadah analitik sentral.
-
-| Aspek | Data Warehouse | Data Lake | Data Lakehouse |
+| Error | Contoh pesan | Artinya | Cara membetulkan |
 |---|---|---|---|
-| Tipe data | Terstruktur saja | Semua variasi format | Semua variasi format |
-| Skala biaya | Sangat mahal | Sangat terjangkau | Sangat terjangkau |
-| Transaksi ACID | Terjamin | Tidak mendukung | Terjamin |
-| Performa SQL | Sangat kilat | Sangat lambat | Sangat kilat |
-| Dominasi target | BI dan pelaporan | Machine learning | BI dan AI gabungan |
+| `NameError` | `name 'totl' is not defined` | Ada nama yang belum pernah dibuat, biasanya salah ketik | Cek ejaan nama variabelnya |
+| `KeyError` | `KeyError: 'Kota'` | Kolom atau label tidak ditemukan. Huruf besar dan kecil dianggap beda | Cek nama kolom dengan `df.columns` |
+| `SyntaxError` | `unterminated string literal` | Cara menulisnya belum lengkap, misalnya lupa tanda kutip atau kurung tutup | Cek baris yang ditunjuk tanda `^` |
+| `IndentationError` | `expected an indented block after 'if' statement` | Baris di bawah `if`, `for`, atau `def` tidak menjorok | Tambahkan 4 spasi di awal baris itu |
 
-#### Kapan menggunakan masing-masing platform?
+Error bukan berarti kamu gagal. Baca baris paling bawah pesan error dulu: di situ tertulis jenis error dan penyebabnya.
 
-- **Pilih warehouse** untuk target dashboard harian dan metrik bisnis krusial.
-- **Pilih data lake** untuk menumpuk log mentah dan kebutuhan data science absolut.
-- **Pilih lakehouse** untuk integrasi BI dan AI serta efisiensi biaya infrastruktur.
+### Kuis: Tebak Hasilnya!
 
-### 9. Snowflake dan Databricks
+Tebak dulu di kepala atau tulis di kertas, baru cek jawabannya.
 
-#### Snowflake
+```python
+# Question A
+x = 5
+x = x + 3
+print(x)
 
-Snowflake adalah penguasa analitik instan dan berbagi data. Snowflake berparadigma gudang data relasional terkelola penuh dengan SQL sebagai antarmuka utama.
+# Question B
+print("20" + "5")
 
-Karakteristik Snowflake:
+# Question C
+buah = ["apel", "jeruk", "duku"]
+print(buah[1])
 
-- **Paradigma:** gudang data relasional terkelola penuh.
-- **Bahasa utama:** pendekatan antarmuka SQL absolut.
-- **Operasional:** bebas konfigurasi infrastruktur klaster.
-- **Target pengguna:** analis data dan Business Intelligence.
-- **Format terbuka:** mengadopsi Apache Iceberg secara mendalam.
-
-#### Databricks
-
-Databricks adalah pelopor arsitektur data lakehouse terpadu. Platform ini berfokus pada penyatuan danau data berbasis mesin Spark.
-
-Karakteristik Databricks:
-
-- **Paradigma:** penyatuan danau data berbasis mesin Spark.
-- **Bahasa utama:** dukungan Python, Scala, R, dan SQL.
-- **Keunggulan:** pemrosesan streaming dan komputasi masif.
-- **Target pengguna:** ilmuwan data dan rekayasawan data.
-- **Format terbuka:** pencipta ekosistem Delta Lake.
-
-Perbandingan singkat:
-
-| Aspek fokus | Snowflake | Databricks |
-|---|---|---|
-| Pengguna utama | Analis bisnis dan BI | Data scientist dan engineer |
-| Kemudahan operasional | Otomatis dan terkelola | Membutuhkan keahlian teknis |
-| Kekuatan inti | Kueri SQL interaktif kilat | Pelatihan machine learning |
-| Arsitektur dasar | Data warehouse murni | Data lakehouse adaptif |
-| Format bawaan | Apache Iceberg (integrasi) | Delta Lake (native) |
-
-Pilih **Snowflake** jika kebutuhan utama adalah pelaporan dasbor BI, tim mayoritas didominasi analis SQL, konfigurasi infrastruktur harus sederhana, atau membutuhkan pembagian data eksternal instan. Pilih **Databricks** jika perlu mengelola pipa data streaming skala masif, fokus pada pelatihan model kecerdasan buatan, tim memiliki keahlian rekayasa perangkat lunak, atau membutuhkan eksekusi kode Python terintegrasi.
-
-### 10. Jenis-Jenis Tabel
-
-Ekosistem tabel data dapat dibedakan berdasarkan fungsi dan karakteristik datanya:
-
-| Jenis tabel | Fungsi utama | Karakteristik data |
-|---|---|---|
-| Fact table | Menyimpan angka | Banyak baris, sempit |
-| Dimension table | Menyimpan teks | Sedikit baris, lebar |
-| Bridge table | Menghubungkan M:N | Kumpulan kunci pasangan |
-| Junk dimension | Menyimpan status | Kombinasi flag tunggal |
-| Aggregate table | Menyimpan rangkuman | Ukuran data terkompresi |
-
-#### Fact Table
-
-Fact table adalah pusat pencatatan nilai transaksi. Ciri utamanya:
-
-- Fokus pada metrik dan menyimpan data angka terhitung.
-- Memiliki foreign key yang menghubungkan langsung ke dimensi.
-- Memiliki volume baris yang dapat tumbuh sangat besar.
-
-#### Dimension Table
-
-Dimension table menyediakan konteks penyaringan untuk transaksi. Tabel ini berisi atribut teks, struktur kolomnya lebar, dan pertumbuhan jumlah barisnya relatif lambat.
-
-#### Bridge Table
-
-Bridge table menjembatani relasi banyak-ke-banyak (many-to-many). Tabel ini menjadi pemutus konflik relasi, menghubungkan pasangan kunci tanpa merusak granularitas fact table.
-
-#### Junk Dimension
-
-Junk dimension menyederhanakan kumpulan indikator atau flag dengan menggabungkan status transaksi tunggal, mengurangi kolom kunci asing, dan membantu menjaga skema fact table tetap rapi.
-
-#### Aggregate Table
-
-Aggregate table menyimpan hasil agregasi secara otomatis, seperti ringkasan penjualan per hari. Dengan pra-kalkulasi, akses dasbor analitik dapat dipercepat dan beban komputasi memori server dikurangi.
-
-### 11. Pola Data Modelling
-
-Data modelling adalah proses merancang struktur data, hubungan antarentitas, aturan bisnis, dan cara data akan digunakan. Model yang baik membantu menjaga konsistensi serta membuat query lebih mudah dipahami dan dirawat.
-
-#### Star Schema
-
-Star schema digunakan untuk pelaporan penjualan ritel harian dan query dasbor yang cepat karena menerima relasi minimal. Satu fact table dikelilingi oleh beberapa dimension table.
-
-Karakteristiknya:
-
-- Satu fakta dikelilingi dimensi.
-- Hanya satu JOIN per dimensi.
-- Eksekusi kueri sangat cepat.
-- Desainnya intuitif untuk pengguna bisnis.
-
-#### Snowflake Schema
-
-Snowflake schema digunakan untuk database perbankan atau asuransi dengan kapasitas penyimpanan yang sangat terbatas. Dimension dipecah menjadi sub-dimension sehingga data redundan berkurang dan ruang penyimpanan lebih hemat, tetapi kueri menjadi lebih lambat karena membutuhkan banyak JOIN.
-
-#### Galaxy Schema
-
-Galaxy schema digunakan untuk analisis logistik rantai pasok. Model ini melacak produk dari titik perakitan, ke pengiriman, hingga penjualan dan memiliki beberapa fact table yang berbagi dimensi.
-
-Karakteristiknya:
-
-- Konstelasi multi-fakta.
-- Berbagi dimensi (_conformed dimensions_).
-- Mendukung analisis lintas proses bisnis.
-- Desainnya sangat kompleks.
-
-#### One Big Table (OBT)
-
-One Big Table digunakan untuk dasbor analitik _real-time streaming_ di Google BigQuery atau ClickHouse. Semua relasi dimensi disatukan ke satu tabel sehingga tidak membutuhkan operasi JOIN, tetapi konsekuensinya adalah redundansi data yang ekstrem.
-
-Karakteristiknya:
-
-- Denormalisasi absolut tunggal.
-- Tanpa operasi JOIN sama sekali.
-- Cocok untuk database kolumnar modern.
-- Redundansi data ekstrem.
-
-| Skema | Kecepatan kueri | Redundansi data | Kompleksitas desain |
-|---|---|---|---|
-| Star schema | Tinggi | Sedang | Rendah |
-| Snowflake schema | Rendah | Sangat rendah | Sedang |
-| Galaxy schema | Sedang | Sedang | Sangat tinggi |
-| One Big Table (OBT) | Sangat tinggi | Sangat tinggi | Sangat rendah |
-
-### 12. Medallion Architecture
-
-Medallion Architecture menyusun data ke dalam layer kualitas agar data mentah, data bersih, dan data siap bisnis dapat dipisahkan dengan jelas.
-
-```text
-CSV / API → Bronze → Silver → Gold → BI / ML
-  sumber      raw       clean     model   konsumsi
+# Question D
+n = 4
+if n > 5:
+    print("besar")
+else:
+    print("kecil")
 ```
 
-#### Bronze
+<details>
+<summary>Jawaban kuis</summary>
 
-Bronze menyimpan hasil _raw ingest_ dengan mempertahankan sumber. Data pada layer ini sedekat mungkin dengan bentuk asalnya agar dapat diaudit atau diproses ulang.
+| Soal | Jawaban | Kenapa |
+|---|---|---|
+| A | `8` | `x` diisi 5, lalu ditambah 3 |
+| B | `205` | Teks + teks = disambung |
+| C | `jeruk` | Urutan mulai dari 0 |
+| D | `kecil` | 4 tidak lebih dari 5 |
 
-#### Silver
+Soal B paling sering menjebak: angka di dalam tanda kutip adalah teks, jadi `+` menyambung, bukan menjumlah.
 
-Silver berisi data yang sudah dibersihkan, divalidasi, diintegrasikan, dan distandardisasi. Proses cleaning pada pertemuan ini menjadi fondasi utama untuk layer Silver.
+</details>
 
-#### Gold
+---
 
-Gold berisi data mart dan agregasi yang siap digunakan oleh dasbor dan machine learning.
+## Tugas
 
-Tidak semua pipeline harus memiliki tepat tiga tabel. Yang penting adalah tanggung jawab setiap layer jelas.
+**Tugas 3: Jalankan dan Jelaskan.** Jalankan notebook Colab-nya, lalu jelaskan setiap langkah dalam satu dokumen.
 
-#### Quality Gates
+1. **Buka notebook** — buka link notebook Tugas 3 dari mentor, lalu klik **File → Save a copy in Drive** supaya punya salinan sendiri. Notebook yang sama juga ada di folder ini: [`tugas3.ipynb`](./tugas3.ipynb) (di Colab: **File → Upload notebook**).
+2. **Jalankan sel satu per satu** — klik sel paling atas, tekan **Shift + Enter**, lanjut ke bawah. Perhatikan hasil yang muncul.
+3. **Ubah hal kecil** — di sel bertanda `UBAH DI SINI`, ganti angka atau nama kotanya, jalankan lagi, lalu lihat bedanya.
+4. **Tulis penjelasannya** — di dokumen, jelaskan tiap langkah pakai kata-katamu sendiri. Pertanyaan pemandunya ada di notebook.
 
-Quality gate yang perlu diperiksa pada alur tersebut meliputi **schema**, **missing values**, **duplicate**, **type**, **grain**, dan **join key**.
+**Bonus (tidak wajib):** di sel `groupby`, ganti `sum()` menjadi `count()`, jalankan lagi, lalu jelaskan apa bedanya.
 
-## Tools
+### Pengumpulan
 
-- Python
-- Jupyter Notebook
-- Pandas
-
-## Catatan Belajar
-
-> Tambahkan rangkuman materi, aturan cleaning yang digunakan, dan kendala selama praktik di bagian ini.
-
-## Hasil Praktik
-
-> Tambahkan nama notebook, dataset sumber, dan file CSV hasil transformasi di bagian ini.
+- **Yang dikumpulkan:** dokumen penjelasan + link notebook salinanmu.
+- **Nama file:** `Tugas Day 3 - Nama Lengkap`.
+- **Deadline:** diumumkan oleh mentor.

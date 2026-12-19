@@ -36,8 +36,8 @@ Bootcamp ini membahas dasar-dasar data engineering secara bertahap, mulai dari p
 
 | Pertemuan | Fokus Pembelajaran | Dokumentasi |
 |---|---|---|
-| 1 | Pengenalan Data Engineering | [README Pertemuan 1](./pertemuan-1/README.md) |
-| 2 | Python untuk Data Engineering | [README Pertemuan 2](./pertemuan-2/README.md) |
+| 1 | Fundamental Data Engineering | [README Pertemuan 1](./pertemuan-1/README.md) |
+| 2 | Konsep ETL: ETL, ELT, EtLT, Reverse ETL, dan pola lainnya | [README Pertemuan 2](./pertemuan-2/README.md) |
 | 3 | Data Cleaning & Transformation | [README Pertemuan 3](./pertemuan-3/README.md) |
 | 4 | Database & SQL Integration | [README Pertemuan 4](./pertemuan-4/README.md) |
 | 5 | Data Pipeline Automation | [README Pertemuan 5](./pertemuan-5/README.md) |

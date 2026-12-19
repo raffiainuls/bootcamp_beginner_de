@@ -476,12 +476,20 @@ Permintaan data untuk AI justru menambah pekerjaan DE. Setiap proyek AI butuh da
 
 ## Docker PostgreSQL Setup
 
-Konfigurasi container database di `docker-compose.yml`:
+Buat file `docker-compose.yml` untuk konfigurasi container database:
 
-- `image: postgres:15-alpine`
-- `ports: "5432:5432"`
+```yaml
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+```
 
-Jalankan di terminal:
+Jalankan di terminal, di folder yang sama dengan file tersebut:
 
 ```bash
 docker-compose up -d

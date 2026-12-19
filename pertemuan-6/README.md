@@ -205,8 +205,8 @@ Jalankan dbt secara manual:
 
 ```bash
 cd dbt_project
-dbt debug --profiles-dir .     # cek koneksi, harus "All checks passed!"
-dbt build --profiles-dir .     # run model + test sesuai urutan
+dbt debug --profiles-dir .     # check connection: expect "All checks passed!"
+dbt build --profiles-dir .     # run models + tests in order
 cd ..
 ```
 
@@ -289,8 +289,8 @@ Semua angka harus lebih besar dari nol.
 2. Matikan database:
 
 ```bash
-docker compose down        # data tetap tersimpan
-docker compose down -v     # data ikut dihapus (mulai dari nol lagi)
+docker compose down        # stop databases, keep data
+docker compose down -v     # stop and delete all data
 ```
 
 ## Troubleshooting

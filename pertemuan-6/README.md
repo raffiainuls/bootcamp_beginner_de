@@ -1,207 +1,323 @@
-# Pertemuan 6 — Orkestrasi Pipeline ELT
+# Pertemuan 6 — Data Pipeline Automation (ELT + dbt + Dagster)
 
 ## Slide presentasi
 
-- [Pertemuan 6 — Automation, Scheduling, dan Orchestration](./slides/Pertemuan-6-Automation-Scheduling-dan-Orchestration.pptx)
+- Bootcamp Data Engineering Nusacodes day6 (Google Slides, dibagikan oleh mentor)
 
-Slide membahas konsep automation, cron dan timezone, perbandingan Dagster–Prefect–Kestra, demo pipeline Pertemuan 5, verifikasi hasil, dan latihan mandiri.
+## Tujuan
 
-## Tujuan pertemuan
-
-Pada Pertemuan 5 kita sudah membuat pipeline ELT:
+Hari ini kita membangun satu pipeline utuh, dari database aplikasi sampai laporan yang berjalan otomatis:
 
 ```text
-PostgreSQL --Extract--> Python --Load--> ClickHouse staging --Transform--> dbt --> datamart
+PostgreSQL (OLTP)          ClickHouse (OLAP)
+supply_app.*  ── Extract ──> Python ── Load ──> raw.*  ── dbt ──> staging.stg_*  ── dbt ──> marts.mart_*
+                                                    ▲
+                                Dagster: menjalankan semua langkah sesuai urutan dan jadwal
 ```
 
-Pada pertemuan ini pipeline tersebut dijalankan oleh tiga orchestration tool:
+| Langkah | Alat | Hasil |
+|---|---|---|
+| **E**xtract | Python + psycopg2 | membaca tabel dari PostgreSQL |
+| **L**oad | Python + clickhouse-connect | menyalin tabel apa adanya ke database `raw` di ClickHouse |
+| **T**ransform | dbt | `staging` (rapi per tabel) lalu `marts` (siap dipakai laporan) |
+| Automation | Dagster | urutan langkah, log setiap run, dan jadwal otomatis |
 
-| Tool | Gaya workflow | UI | Dokumentasi |
+Setelah pertemuan ini peserta dapat:
+
+1. Menjelaskan kenapa data dipindah dari OLTP ke OLAP, dan kenapa polanya ELT.
+2. Menjalankan Extract & Load dengan Python tanpa membuat data dobel saat dijalankan ulang.
+3. Membuat model dbt staging dan mart, lalu mengujinya dengan `dbt build`.
+4. Menjalankan seluruh pipeline dari UI Dagster dan membaca lineage-nya.
+5. Menyalakan schedule supaya pipeline berjalan sendiri.
+
+## Data yang dipakai
+
+Source adalah database aplikasi distribusi barang ke fasilitas kesehatan. Schema `supply_app` di PostgreSQL berisi:
+
+| Tabel | Isi | Kolom penting |
+|---|---|---|
+| `facilities` | daftar fasilitas (gudang, puskesmas, supplier) | `facility_id`, `facility_name`, `facility_type_id`, `is_supplier` |
+| `products` | daftar produk | `product_id`, `product_name`, `is_cold_chain` |
+| `inventory` | stok produk di tiap fasilitas | `inventory_id`, `facility_id`, `product_id`, `qty_available` |
+| `requests` | permintaan barang antar fasilitas | `request_id`, `requester_id`, `supplier_id`, `created_at`, `shipped_at`, `deleted_at` |
+| `request_lines` | rincian produk di tiap permintaan (dipakai di tugas) | `line_id`, `request_id`, `product_id`, `qty_requested`, `qty_shipped` |
+
+Nama tabel yang sama dipakai di setiap tahap:
+
+| Source (PostgreSQL) | Raw (ClickHouse) | Staging (dbt view) | Mart (dbt table) |
 |---|---|---|---|
-| Dagster | Asset-oriented | http://localhost:3000 | [README Dagster](./dagster/README.md) |
-| Prefect | Python flow dan deployment | http://localhost:4200 | [README Prefect](./prefect/README.md) |
-| Kestra | YAML flow dan task runner | http://localhost:8080 | [README Kestra](./kestra/README.md) |
+| `supply_app.facilities` | `raw.facilities` | `staging.stg_facilities` | `marts.mart_inventory_by_facility` |
+| `supply_app.products` | `raw.products` | `staging.stg_products` | `marts.mart_inventory_by_facility` |
+| `supply_app.inventory` | `raw.inventory` | `staging.stg_inventory` | `marts.mart_inventory_by_facility` |
+| `supply_app.requests` | `raw.requests` | `staging.stg_requests` | `marts.mart_daily_requests` |
 
-Semua orchestration dijalankan menggunakan Docker. Python, dbt, server, daemon, dan flow runner tidak perlu di-install di host.
+## Struktur folder
 
-## Gambaran besar: apa yang di-orchestrate?
+```text
+pertemuan-6/
+├── README.md
+├── docker-compose.yml          PostgreSQL (port 5433) + ClickHouse (port 8123)
+├── .env.example                contoh koneksi, disalin menjadi .env
+├── requirements.txt
+├── source/
+│   ├── data/*.csv              data latihan
+│   ├── schema.sql              DDL tabel supply_app di PostgreSQL
+│   └── load_source.py          mengisi PostgreSQL dari CSV
+├── extract_load/
+│   ├── extract_load.py         Extract dari PostgreSQL, Load ke ClickHouse
+│   └── schema/*.sql            DDL tabel raw di ClickHouse
+├── dbt_project/
+│   ├── dbt_project.yml
+│   ├── profiles.yml            koneksi dbt ke ClickHouse
+│   ├── macros/generate_schema_name.sql
+│   └── models/
+│       ├── sources.yml         tabel raw yang dibaca dbt
+│       ├── staging/            stg_*.sql + test
+│       └── marts/              mart_*.sql + test
+└── orchestration/
+    └── definitions.py          asset, job, dan schedule Dagster
+```
 
-Orchestrator pada pertemuan ini tidak menggantikan kode ETL dan dbt dari Pertemuan 5. Orchestrator bertugas mengatur kapan pipeline dijalankan, menjalankan command, menyimpan status run, menampilkan log, dan menjalankan schedule.
+## Prasyarat
 
-Pipeline inti tetap berada di file berikut:
+- Python 3.10–3.12
+- Docker Desktop (atau OrbStack) dalam keadaan menyala
+- Port `5433`, `8123`, dan `3000` belum dipakai aplikasi lain
 
-    pertemuan-5/etl_orders.py       Extract PostgreSQL lalu Load ke ClickHouse
-    pertemuan-5/dbt_project/        Transformasi dbt
-    pertemuan-5/verify_pipeline.py  Verifikasi jumlah baris dan datamart
-    pertemuan-5/run_pipeline.sh     Urutan eksekusi ketiga bagian di atas
+Semua perintah di bawah dijalankan dari folder `pertemuan-6`:
 
-Alur eksekusi akhirnya adalah:
+```bash
+cd bootcamp_beginner_de/pertemuan-6
+```
 
-    Scheduler/UI orchestrator
-              | memicu run
-              v
-    Wrapper orchestrator (Dagster asset / Prefect flow / Kestra task)
-              | memanggil
-              v
-    bash pertemuan-5/run_pipeline.sh
-              |
-              +--> python3 pertemuan-5/etl_orders.py
-              +--> dbt run
-              +--> dbt test
-              +--> python3 pertemuan-5/verify_pipeline.py
-              |
-              v
-    PostgreSQL -> ClickHouse raw -> dbt datamart
+## Langkah 0 — Siapkan environment Python
 
-Jadi dagster_pipeline.py, prefect_pipeline.py, dan elt_pipeline.yml adalah definisi orkestrasi/wrapper. Ketiganya tidak berisi ulang logic Extract, Load, dan Transform; ketiganya memanggil pipeline Pertemuan 5.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+cp .env.example .env               # Windows: copy .env.example .env
+```
 
-## Kapan file masuk ke Docker?
+Cek instalasi:
 
-Pada Dagster dan Prefect, file masuk ke image ketika command docker compose up --build -d dijalankan. Compose memakai root repository sebagai build context, lalu Dockerfile menjalankan COPY . /workspace. Akibatnya folder pertemuan-5 dan pertemuan-6 tersedia di dalam container.
+```bash
+dbt --version
+dagster --version
+```
 
-    docker compose up --build
-            |
-            +--> Docker membaca Dockerfile
-            +--> COPY . /workspace
-            +--> install requirements dan dependency orchestrator
-            +--> membuat image
-            +--> menjalankan command service
+> Selalu aktifkan `.venv` sebelum menjalankan perintah di bawah. Kalau tidak aktif, perintah `dbt` dan `dagster` tidak ditemukan.
 
-Pada Kestra ada dua tahap berbeda:
+## Langkah 1 — Nyalakan database
 
-1. docker compose up -d menjalankan server/UI Kestra.
-2. docker build ... pertemuan-6/kestra/Dockerfile membuat image runner yang berisi kode pipeline.
-3. Flow YAML di-import ke UI Kestra.
-4. Saat flow dijalankan, Kestra memakai Docker socket untuk membuat container dari image runner tersebut.
-5. Container runner menjalankan bash pertemuan-5/run_pipeline.sh.
+```bash
+docker compose up -d
+docker compose ps
+```
 
-Karena itu Kestra memiliki container server dan container task runner yang dibuat saat execution.
+Tunggu sampai kedua container berstatus `healthy`.
 
-## Mengapa pipeline bisa mengakses database?
+## Langkah 2 — Isi database source (OLTP)
 
-PostgreSQL dan ClickHouse dari Pertemuan 5 berjalan di Docker Compose terpisah dan port-nya dipublish ke host. Container orchestrator tidak memakai localhost untuk menuju database host. Environment variable diarahkan ke host.docker.internal:
+```bash
+python source/load_source.py
+```
 
-    container orchestrator --host.docker.internal:5433--> PostgreSQL host
-    container orchestrator --host.docker.internal:8123--> ClickHouse host
+Output yang diharapkan:
 
-localhost dari dalam container berarti container itu sendiri, bukan laptop dan bukan container database Pertemuan 5.
+```text
+supply_app.facilities: 142 rows
+supply_app.products: 38 rows
+supply_app.inventory: 1917 rows
+supply_app.requests: 2020 rows
+supply_app.request_lines: 4565 rows
+Source database is ready.
+```
 
-## Aturan praktik agar resource tidak membengkak
+Lihat datanya langsung di PostgreSQL:
 
-Setiap orchestrator memiliki server, scheduler/daemon, volume metadata, dan image/container sendiri. Menjalankan semuanya sekaligus membuat laptop lebih berat dan dapat menimbulkan konflik port. Karena itu urutannya adalah: nyalakan database, praktikkan satu orchestrator, jalankan verifikasi, lalu docker compose down sebelum pindah ke orchestrator berikutnya.
+```bash
+docker compose exec postgres psql -U postgresdev -d supply_db \
+  -c "SELECT request_id, request_number, requester_id, created_at FROM supply_app.requests LIMIT 5;"
+```
 
-## Jika ada update kode
+Langkah ini hanya disiapkan sekali. Di dunia nyata, tabel ini diisi oleh aplikasi, bukan oleh kita.
 
-Pada setup ini source code tidak di-mount langsung dari laptop ke container. Kode dimasukkan ke image melalui `COPY . /workspace`. Karena itu, perubahan kode tidak otomatis terlihat oleh container yang sedang berjalan.
+## Langkah 3 — Extract & Load dengan Python
 
-Gunakan aturan umum berikut:
+Buka [`extract_load/extract_load.py`](./extract_load/extract_load.py). Isinya ada tiga bagian:
 
-| Yang diubah | Tindakan |
+1. `extract(table)`: `SELECT * FROM supply_app.<table>` lalu hasilnya disimpan ke DataFrame.
+2. `load(table, df)`: buat database `raw` dan tabelnya kalau belum ada, kosongkan dengan `TRUNCATE`, lalu masukkan DataFrame.
+3. `TABLES`: daftar tabel yang diproses.
+
+Jalankan semua tabel:
+
+```bash
+python extract_load/extract_load.py
+```
+
+Atau satu tabel saja:
+
+```bash
+python extract_load/extract_load.py requests
+```
+
+Cek hasilnya di ClickHouse:
+
+```bash
+docker compose exec clickhouse clickhouse-client -u clickhousedev --password adminpass123 \
+  -q "SELECT count() FROM raw.requests"
+```
+
+Jalankan `extract_load.py` sekali lagi, lalu hitung ulang. Jumlahnya tetap `2020` karena tabel dikosongkan dulu sebelum diisi (full refresh). Inilah yang dimaksud pipeline yang aman dijalankan ulang (idempotent).
+
+## Langkah 4 — Transform dengan dbt
+
+Model dbt dibagi dua lapis:
+
+| Lapis | Folder | Bentuk di ClickHouse | Tugasnya |
+|---|---|---|---|
+| staging | `models/staging/` | view di database `staging` | rapikan satu tabel raw: pilih kolom, ubah tipe, buang baris terhapus |
+| marts | `models/marts/` | table di database `marts` | gabungkan dan hitung untuk laporan |
+
+Dua fungsi yang wajib dipahami:
+
+- `{{ source('raw', 'requests') }}` membaca tabel hasil Load (`raw.requests`). Daftarnya ada di `models/sources.yml`.
+- `{{ ref('stg_requests') }}` membaca model dbt lain. Dari `ref()` inilah dbt tahu urutan: `stg_requests` dibuat dulu, baru `mart_daily_requests`.
+
+Contoh model mart, [`models/marts/mart_daily_requests.sql`](./dbt_project/models/marts/mart_daily_requests.sql):
+
+```sql
+SELECT
+    request_date,
+    count() AS total_requests,
+    sum(total_lines) AS total_lines,
+    uniqExact(requester_id) AS unique_requesters,
+    countIf(shipped_at IS NOT NULL) AS shipped_requests
+FROM {{ ref('stg_requests') }}
+GROUP BY request_date
+ORDER BY request_date
+```
+
+Jalankan dbt secara manual:
+
+```bash
+cd dbt_project
+dbt debug --profiles-dir .     # cek koneksi, harus "All checks passed!"
+dbt build --profiles-dir .     # run model + test sesuai urutan
+cd ..
+```
+
+`dbt build` = `dbt run` + `dbt test` dalam urutan yang benar. Hasil yang diharapkan: `Done. PASS=27 WARN=0 ERROR=0`.
+
+Cek mart:
+
+```bash
+docker compose exec clickhouse clickhouse-client -u clickhousedev --password adminpass123 \
+  -q "SELECT * FROM marts.mart_daily_requests ORDER BY request_date DESC LIMIT 5"
+```
+
+## Langkah 5 — Jalankan pipeline dari Dagster
+
+Sampai di sini kita masih menjalankan tiap langkah dengan tangan. Dagster mengambil alih: menjalankan Extract & Load, lalu dbt, sesuai urutan, mencatat log, dan menjadwalkannya.
+
+Buka [`orchestration/definitions.py`](./orchestration/definitions.py). Isinya tiga bagian:
+
+1. **Asset raw**: satu asset per tabel (`raw/facilities`, `raw/products`, `raw/inventory`, `raw/requests`). Setiap asset memanggil `extract_load.run(table)`.
+2. **Asset dbt**: setiap model dbt otomatis menjadi asset (`staging/stg_*`, `marts/mart_*`). Saat dijalankan, Dagster memanggil `dbt build`.
+3. **Job dan schedule**: `elt_job` menjalankan semua asset, dan `elt_job_schedule` menjalankan job itu setiap 5 menit.
+
+Nyalakan Dagster:
+
+```bash
+dagster dev -f orchestration/definitions.py
+```
+
+Buka [http://localhost:3000](http://localhost:3000), lalu:
+
+1. Buka menu **Assets** → **View lineage**. Lihat alurnya: `raw/requests → staging/stg_requests → marts/mart_daily_requests`.
+2. Klik **Materialize all**.
+3. Buka menu **Runs**, lalu buka run yang paling baru. Di log terlihat `[extract]`, `[load]`, dan output `dbt build`.
+4. Run sukses kalau statusnya **Success** dan semua asset berwarna hijau.
+
+## Langkah 6 — Automation: nyalakan schedule
+
+1. Buka menu **Automation** (di versi lama: **Schedules**).
+2. Klik `elt_job_schedule`, lalu nyalakan toggle-nya.
+3. Tunggu sampai menit kelipatan 5 berikutnya (misalnya 10.05, 10.10). Run baru akan muncul di **Runs** dengan tag `elt_job_schedule`.
+
+Jadwal ditulis dalam format cron di `definitions.py`:
+
+```python
+cron_schedule="*/5 * * * *",          # every 5 minutes
+execution_timezone="Asia/Jakarta",
+```
+
+| Cron | Artinya |
 |---|---|
-| Python, shell, SQL, atau dbt model | Build ulang image lalu jalankan kembali service |
-| Dockerfile atau `requirements.txt` | Build ulang image; gunakan `--no-cache` jika dependency lama masih terpakai |
-| `docker-compose.yml` | Jalankan `up -d` kembali agar konfigurasi diterapkan |
-| Volume metadata | Tidak perlu dihapus untuk update kode |
-| Database Pertemuan 5 | Kelola dengan Compose Pertemuan 5 secara terpisah |
+| `*/5 * * * *` | setiap 5 menit |
+| `0 * * * *` | setiap jam, menit ke-0 |
+| `0 6 * * *` | setiap hari pukul 06.00 |
+| `0 6 * * 1` | setiap Senin pukul 06.00 |
 
-Jangan langsung memakai `docker compose down -v`. Opsi `-v` menghapus volume metadata orchestrator dan dapat menghilangkan riwayat run, flow, atau konfigurasi yang tersimpan.
+Setiap kali `definitions.py` diubah, klik **Reload definitions** di halaman **Deployment** atau jalankan ulang `dagster dev`.
 
-Detail per orchestrator tersedia pada bagian update di masing-masing README.
+> Tanpa `DAGSTER_HOME`, `dagster dev` menyimpan riwayat run dan status schedule di folder sementara. Akibatnya, setelah `dagster dev` dimatikan, schedule perlu dinyalakan lagi. Supaya tersimpan, jalankan dulu:
+>
+> ```bash
+> export DAGSTER_HOME="$(pwd)/.dagster_home" && mkdir -p "$DAGSTER_HOME"
+> # Windows PowerShell: $env:DAGSTER_HOME="$PWD\.dagster_home"; mkdir $env:DAGSTER_HOME
+> ```
 
-Jalankan hanya satu orchestrator pada satu waktu:
-
-1. Pastikan PostgreSQL dan ClickHouse Pertemuan 5 hidup.
-2. Ikuti satu README tool sampai selesai.
-3. Jalankan manual run dan verifikasi hasilnya.
-4. Matikan tool dengan perintah cleanup di README tersebut.
-5. Baru lanjut ke tool berikutnya.
-
-Jangan menjalankan Dagster, Prefect, dan Kestra bersamaan.
-
-## Persiapan bersama
-
-Dari root repository:
+## Cek hasil akhir
 
 ```bash
-cd bootcamp_beginner_de
-docker --version
-docker compose version
+docker compose exec clickhouse clickhouse-client -u clickhousedev --password adminpass123 -q "
+SELECT 'raw.requests' AS table_name, count() AS total_rows FROM raw.requests
+UNION ALL SELECT 'staging.stg_requests', count() FROM staging.stg_requests
+UNION ALL SELECT 'marts.mart_daily_requests', count() FROM marts.mart_daily_requests
+UNION ALL SELECT 'marts.mart_inventory_by_facility', count() FROM marts.mart_inventory_by_facility"
 ```
 
-Docker Desktop harus sedang aktif. Pastikan port ini tersedia:
+Semua angka harus lebih besar dari nol.
 
-- `3000`: Dagster
-- `4200`: Prefect
-- `5433`: PostgreSQL Pertemuan 5
-- `8080`: Kestra
-- `8123`: ClickHouse Pertemuan 5
+## Selesai praktik
 
-Cek port jika diperlukan:
+1. Matikan Dagster dengan `Ctrl+C` di terminal tempat `dagster dev` berjalan.
+2. Matikan database:
 
 ```bash
-lsof -nP -iTCP:3000 -sTCP:LISTEN
-lsof -nP -iTCP:4200 -sTCP:LISTEN
-lsof -nP -iTCP:8080 -sTCP:LISTEN
-lsof -nP -iTCP:5433 -sTCP:LISTEN
-lsof -nP -iTCP:8123 -sTCP:LISTEN
+docker compose down        # data tetap tersimpan
+docker compose down -v     # data ikut dihapus (mulai dari nol lagi)
 ```
 
-## Menyiapkan database Pertemuan 5
+## Troubleshooting
 
-Jalankan database sumber dan target:
+| Gejala | Penyebab dan solusi |
+|---|---|
+| `dbt: command not found` atau Dagster error `dbt executable ... not found` | `.venv` belum aktif. Jalankan `source .venv/bin/activate`, lalu ulangi. |
+| `port is already allocated` saat `docker compose up` | Port 5433 atau 8123 dipakai container lain. Cek dengan `docker ps`, lalu matikan container latihan lama. |
+| `connection refused` ke PostgreSQL atau ClickHouse | Database belum `healthy`. Cek dengan `docker compose ps`. |
+| `Table raw.requests does not exist` saat `dbt build` | Extract & Load belum dijalankan. Jalankan Langkah 3 atau materialize asset `raw/*`. |
+| Asset dbt tidak muncul di Dagster | Error di file dbt. Jalankan `dbt build --profiles-dir .` di folder `dbt_project` untuk melihat pesan error-nya. |
+| Schedule tidak memicu run | Toggle schedule belum menyala, atau `dagster dev` sudah dimatikan. |
 
-```bash
-docker compose -f pertemuan-5/docker-compose.yml up -d
-docker compose -f pertemuan-5/docker-compose.yml ps
-```
+## Tugas
 
-Jika database Pertemuan 5 baru dibuat, muat data PostgreSQL:
+Tambahkan tabel `request_lines` ke pipeline, dari ujung ke ujung:
 
-```bash
-python3 pertemuan-4/postgres/load_to_postgres.py \
-  --host localhost --port 5433 --user postgresdev --password adminpass123 \
-  --dbname nusacode_db --schema bootcamp
-```
+1. **Extract & Load**: tambahkan `"request_lines"` ke `TABLES` di `extract_load.py`, lalu buat `extract_load/schema/request_lines.sql`. Kolom `qty_approved` dan `qty_shipped` boleh kosong, jadi gunakan `Nullable(Int64)`.
+2. **Source dbt**: tambahkan `request_lines` ke `models/sources.yml`, lengkap dengan test `unique` dan `not_null` untuk `line_id`.
+3. **Staging**: buat `models/staging/stg_request_lines.sql`.
+4. **Mart**: buat `models/marts/mart_product_demand.sql` berisi total `qty_requested` dan total `qty_shipped` per produk per bulan. Gabungkan dengan `stg_products` untuk menampilkan `product_name`.
+5. **Test**: tambahkan minimal satu test untuk mart baru.
+6. **Automation**: ubah schedule menjadi setiap jam (`0 * * * *`), reload Dagster, lalu nyalakan schedule-nya.
 
-Uji pipeline tanpa orchestrator:
+Yang dikumpulkan:
 
-```bash
-bash pertemuan-5/run_pipeline.sh
-```
-
-Pipeline siap jika output terakhir berisi `VERIFIKASI BERHASIL`.
-
-## Urutan praktik
-
-1. Baca [README Dagster](./dagster/README.md), lalu matikan:
-   ```bash
-   docker compose -f pertemuan-6/dagster/docker-compose.yml down
-   ```
-2. Baca [README Prefect](./prefect/README.md), lalu matikan:
-   ```bash
-   docker compose -f pertemuan-6/prefect/docker-compose.yml down
-   ```
-3. Baca [README Kestra](./kestra/README.md), lalu matikan:
-   ```bash
-   docker compose -f pertemuan-6/kestra/docker-compose.yml down
-   ```
-
-## Verifikasi data bersama
-
-```bash
-docker compose -f pertemuan-5/docker-compose.yml exec clickhouse \
-  clickhouse-client --query 'SELECT count() FROM datamart.mart_daily_orders'
-```
-
-Hasil tidak boleh nol.
-
-## Output peserta
-
-Untuk setiap tool, kumpulkan screenshot UI, satu run manual sukses, bukti log Python/dbt/verifikasi, bukti scheduler aktif, dan catatan cleanup.
-
-## Troubleshooting umum
-
-- Jika port bentrok, cek dengan `lsof` dan jangan mematikan container milik praktik lain tanpa pemeriksaan.
-- Jika container orchestration gagal, baca `docker compose logs`.
-- Dari dalam container, database harus diakses dengan `host.docker.internal`, bukan `localhost`.
-- Jangan menyalakan tiga orchestrator bersamaan.
+- Screenshot lineage Dagster yang memperlihatkan `raw/request_lines → staging/stg_request_lines → marts/mart_product_demand`.
+- Screenshot run sukses di Dagster.
+- Screenshot hasil `SELECT * FROM marts.mart_product_demand LIMIT 10`.
+- Screenshot schedule yang aktif dengan cron `0 * * * *`.

@@ -1,0 +1,16 @@
+name: supply_pipeline
+version: '1.0.0'
+config-version: 2
+profile: supply_pipeline
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+models:
+  supply_pipeline:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts

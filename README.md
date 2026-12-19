@@ -41,7 +41,7 @@ Bootcamp ini membahas dasar-dasar data engineering secara bertahap, mulai dari p
 | 3 | Data Cleaning & Transformation | [README Pertemuan 3](./pertemuan-3/README.md) |
 | 4 | Database & SQL Integration | [README Pertemuan 4](./pertemuan-4/README.md) |
 | 5 | Data Pipeline Automation | [README Pertemuan 5](./pertemuan-5/README.md) |
-| 6 | Orkestrasi dan Scheduler Pipeline ELT | [README Pertemuan 6](./pertemuan-6/README.md) |
+| 6 | Data Pipeline Automation: ELT + dbt + Dagster | [README Pertemuan 6](./pertemuan-6/README.md) |
 | 7 | Presentasi Final Project & Best Practices | [README Pertemuan 7](./pertemuan-7/README.md) |
 
 > Topik pertemuan dapat disesuaikan dengan silabus dan pelaksanaan bootcamp.
@@ -102,7 +102,8 @@ Teknologi dapat berkembang sesuai kebutuhan bootcamp. Beberapa teknologi yang di
 - Python
 - Pandas
 - ETL dan data pipeline
-- Orkestrasi workflow dasar
+- dbt untuk transformasi data
+- Dagster untuk orkestrasi dan penjadwalan pipeline
 
 ## Status Pembelajaran
 

@@ -21,8 +21,10 @@ Dari nol: kenalan dengan Python sampai mengolah tabel pakai pandas.
 
 | File | Isi |
 |---|---|
+| `materi_day3.ipynb` | Semua contoh kode dari slide, urut dari atas ke bawah, untuk diikuti di Google Colab |
 | `data/penjualan.csv` | Data penjualan contoh (10 baris) yang dipakai sepanjang sesi |
-| `mini_etl.py` | Mini ETL dari slide dalam bentuk file `.py` |
+| `mini_etl.py` | Mini ETL dari slide dalam bentuk satu file `.py` |
+| `pipeline_penjualan/` | Mini ETL yang sama, dipecah jadi `extract.py`, `transform.py`, `load.py`, dan `main.py` seperti project di kantor |
 | `tugas3.ipynb` | Notebook Tugas 3 untuk dibuka di Google Colab |
 
 ---
@@ -147,6 +149,8 @@ Halo, Nusacodes!
 
 Tidak perlu install apa pun. Cukup browser, internet, dan akun Google. Notebook tersimpan otomatis di Google Drive.
 
+Untuk mengikuti sesi, buka [`materi_day3.ipynb`](./materi_day3.ipynb) di Colab (**File → Upload notebook**). Isinya semua contoh kode dari slide, urut dari atas ke bawah.
+
 ### Di Dunia Kerja: Pipeline Pakai File `.py`
 
 1. **Coba di notebook** — cek data dan uji ide dulu di file `.ipynb`.
@@ -171,6 +175,13 @@ pipeline_penjualan/
 
 # run in the terminal:
 python main.py
+```
+
+Contoh folder ini ada di [`pipeline_penjualan/`](./pipeline_penjualan/): isinya mini ETL dari bagian 04, dipecah per langkah. Jalankan dari folder `pertemuan-3`:
+
+```bash
+pip install pandas
+python pipeline_penjualan/main.py
 ```
 
 Notebook tetap dipakai di kantor untuk coba-coba dan analisis. Yang jalan setiap hari di server hampir selalu file `.py`.

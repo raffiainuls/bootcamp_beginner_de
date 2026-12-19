@@ -476,7 +476,7 @@ Permintaan data untuk AI justru menambah pekerjaan DE. Setiap proyek AI butuh da
 
 ## Docker PostgreSQL Setup
 
-Buat file `docker-compose.yml` untuk konfigurasi container database:
+Konfigurasi container database ada di file [`docker-compose.yml`](./docker-compose.yml) di folder ini:
 
 ```yaml
 services:
@@ -489,13 +489,13 @@ services:
       - "5432:5432"
 ```
 
-Jalankan di terminal, di folder yang sama dengan file tersebut:
+Jalankan di terminal dari folder `pertemuan-1`:
 
 ```bash
 docker-compose up -d
 ```
 
-Flag `-d` berarti container berjalan di background (detached mode).
+Flag `-d` berarti container berjalan di background (detached mode). Untuk mematikannya: `docker-compose down`.
 
 ## Tugas
 

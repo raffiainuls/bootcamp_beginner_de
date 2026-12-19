@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw GTFS files from TransJakarta, one table per file, every column String.
+    database: bronze
+    schema: bronze
+    tables:
+      - name: raw_feed_versions
+        description: Load log. One row per feed version that was loaded completely.
+        columns:
+          - name: feed_version
+            tests: [not_null, unique]
+      - name: raw_agency
+      - name: raw_routes
+      - name: raw_stops
+      - name: raw_trips
+      - name: raw_stop_times
+      - name: raw_frequencies
+      - name: raw_calendar
+      - name: raw_shapes
+      - name: raw_fare_attributes
+      - name: raw_fare_rules

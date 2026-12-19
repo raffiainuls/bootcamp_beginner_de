@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+
+# Downloaded GTFS zip files (landing zone), re-downloaded by the pipeline
+data/feeds/*.zip

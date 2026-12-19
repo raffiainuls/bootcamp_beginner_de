@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: stg_feed_versions
+    description: Versi feed GTFS yang sudah dimuat. version_rank 1 = versi terbaru.
+    columns:
+      - name: feed_version
+        description: 12 karakter pertama SHA-256 file zip.
+        tests: [not_null, unique]
+      - name: feed_published_at
+        description: Waktu file di dalam zip terakhir diubah oleh TransJakarta (WIB).
+      - name: version_rank
+        description: 1 = versi terbaru, 2 = versi sebelumnya, dan seterusnya.
+
+  - name: stg_routes
+    description: Rute per versi feed.
+    columns:
+      - name: route_id
+        tests: [not_null]
+      - name: service_type
+        description: Jenis layanan dari kolom route_desc (BRT, Mikrotrans, Angkutan Umum Integrasi, ...).
+        tests: [not_null]
+
+  - name: stg_stops
+    description: Halte dan platform per versi feed, lengkap dengan halte induknya.
+    columns:
+      - name: stop_id
+        tests: [not_null]
+      - name: location_type
+        description: 0 = halte/platform tempat bus berhenti, 1 = halte induk (stasiun) yang membawahi beberapa platform.
+      - name: station_id
+        description: Id halte induk. Sama dengan stop_id kalau halte tidak punya induk.
+
+  - name: stg_calendar
+    description: Hari operasional setiap service_id.
+    columns:
+      - name: service_id
+        tests: [not_null]
+      - name: day_pattern
+        description: Label pola hari (Setiap hari, Hari kerja, Akhir pekan, Minggu, Senin-Sabtu, Lainnya).
+      - name: is_active
+        description: 1 kalau hari ini berada di antara start_date dan end_date.
+
+  - name: stg_service_days
+    description: Service yang aktif hari ini beserta tipe harinya (Hari kerja, Sabtu, Minggu).
+    columns:
+      - name: day_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Hari kerja', 'Sabtu', 'Minggu']
+
+  - name: stg_trips
+    description: Perjalanan (varian rute per arah) per versi feed.
+    columns:
+      - name: trip_id
+        tests: [not_null]
+      - name: route_id
+        tests: [not_null]
+      - name: service_id
+        description: Menentukan hari operasional trip lewat stg_calendar.
+
+  - name: stg_stop_times
+    description: Urutan halte setiap trip, jam diubah ke detik sejak tengah malam.
+    columns:
+      - name: stop_sequence
+        description: Urutan halte di dalam trip.
+      - name: arrival_sec
+        description: Jam tiba dalam detik sejak tengah malam. Untuk trip berbasis frekuensi ini hanya jadwal contoh; yang dipakai adalah selisih antarhalte (waktu tempuh).
+
+  - name: stg_frequencies
+    description: Periode frekuensi. Bus berangkat tiap headway_secs dari start_sec sampai sebelum end_sec.
+    columns:
+      - name: departures
+        description: Jumlah keberangkatan dalam periode, ceil((end_sec - start_sec) / headway_secs).
+
+  - name: stg_trip_departures
+    description: Satu baris per keberangkatan bus dalam sehari, hasil penjabaran stg_frequencies.
+
+  - name: stg_shapes
+    description: Titik-titik lintasan rute, diurutkan dengan point_sequence.
+
+  - name: stg_fares
+    description: Tarif per rute, gabungan fare_rules dan fare_attributes.

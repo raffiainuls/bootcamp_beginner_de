@@ -72,6 +72,15 @@ _Flow final project: file CSV diproses dengan Python, dijadwalkan oleh sistem or
 - Menyimpan hasil pipeline ke database analitik.
 - Menyusun laporan dan presentasi hasil project.
 
+### Contoh Final Project
+
+| Contoh | Sumber data | Folder |
+|---|---|---|
+| v1 — YouTube Trending Analytics | File CSV statis | [final-project](./final-project/README.md) |
+| v2 — TransJakarta Service Analytics | Feed jadwal GTFS TransJakarta yang diunduh lewat HTTP, dimuat hanya saat versinya berubah | [final-project-v2](./final-project-v2/README.md) |
+
+Contoh v2 dimulai dari [analisis kebutuhan analyst](./final-project-v2/docs/analisis-kebutuhan.md) sebelum pipeline dibangun. Gunakan dokumen itu sebagai contoh langkah pertama final project.
+
 ## Cara Menggunakan Repository
 
 1. Masuk ke folder pertemuan yang sedang dipelajari.

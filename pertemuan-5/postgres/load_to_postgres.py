@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Buat skema di PostgreSQL lalu muat semua CSV hasil generator.py ke dalamnya.
+"""Buat skema bootcamp di PostgreSQL lalu muat datanya.
+
+Ada dua pilihan data:
+  mini     data kecil yang sama persis dengan contoh di slide day 5 (default)
+  lengkap  data hasil generator, 47 ribu baris, untuk latihan yang lebih besar
 
 Semua tabel dibuat lengkap dengan PRIMARY KEY dan FOREIGN KEY, jadi diagram relasi
-di DBeaver (Database Navigator -> tabel -> tab "ER Diagram") langsung menampilkan
-garis antar tabel tanpa perlu digambar manual.
+di DBeaver (klik kanan schema bootcamp -> View Diagram) langsung menampilkan garis antar tabel.
 
-Contoh pakai:
-    python3 load_to_postgres.py
-    python3 load_to_postgres.py --host localhost --port 5433 \
-                                --user postgresdev --password adminpass123 \
-                                --dbname nusacode_db --csv-dir out
+Contoh pakai (dari folder pertemuan-5):
+    python postgres/load_to_postgres.py
+    python postgres/load_to_postgres.py --data lengkap
 """
 import argparse
 import os
@@ -354,20 +355,26 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dsn", help="connection string utuh; kalau diisi, opsi host/user diabaikan")
     ap.add_argument("--host", default="localhost")
-    ap.add_argument("--port", default=os.environ.get("PGPORT", "5433"))
-    ap.add_argument("--dbname", default=os.environ.get("PGDATABASE", "nusacode_db"))
-    ap.add_argument("--user", default=os.environ.get("PGUSER", "postgresdev"))
-    ap.add_argument("--password", default=os.environ.get("PGPASSWORD", "adminpass123"))
+    ap.add_argument("--port", default=os.environ.get("PGPORT", "5432"))
+    ap.add_argument("--dbname", default=os.environ.get("PGDATABASE", "bootcamp_db"))
+    ap.add_argument("--user", default=os.environ.get("PGUSER", "peserta"))
+    ap.add_argument("--password", default=os.environ.get("PGPASSWORD", "rahasia"))
     ap.add_argument("--schema", default="bootcamp")
+    ap.add_argument(
+        "--data",
+        choices=["mini", "lengkap"],
+        default="mini",
+        help="mini = data contoh slide (default), lengkap = data generator",
+    )
     ap.add_argument(
         "--csv-dir",
         dest="csv_dir",
         default=None,
-        help="folder CSV; default: out/ di folder script ini",
+        help="folder CSV lain; kalau diisi, pilihan --data diabaikan",
     )
     args = ap.parse_args()
 
-    csv_dir = args.csv_dir or os.path.join(SCRIPT_DIR, "out")
+    csv_dir = args.csv_dir or os.path.join(SCRIPT_DIR, "data_" + args.data)
     if not os.path.isdir(csv_dir) and not os.path.isabs(csv_dir):
         script_relative_dir = os.path.join(SCRIPT_DIR, csv_dir)
         if os.path.isdir(script_relative_dir):

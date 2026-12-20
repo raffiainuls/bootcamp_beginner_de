@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DataFlow Academy classroom — belajar data engineering dari dasar sampai membangun pipeline." />
+  <title>DataFlow Academy — Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="classroom.css" />
+  <script src="classroom.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#classroom-main">Lewati ke konten utama</a>
+  <div class="classroom-shell">
+    <aside class="class-sidebar" aria-label="Navigasi modul">
+      <a class="class-brand" href="#top"><span class="brand-bars"><i></i><i></i><i></i></span><span>dataflow<span>.</span></span></a>
+      <div class="sidebar-course"><span class="course-label">YOUR CLASSROOM</span><strong>Data Engineering<br>Foundation</strong><span class="course-meta">8 modules · beginner track</span></div>
+      <div class="module-progress"><div><span>Progress belajar</span><b id="progress-label">12%</b></div><div class="progress-track"><i id="progress-fill"></i></div></div>
+      <nav class="module-nav" id="module-nav">
+        <span class="nav-heading">MODULES</span>
+        <button class="module-link active" data-module="0"><span class="module-number">01</span><span><b>Fundamentals</b><small>4 lessons · 2 labs</small></span><i>●</i></button>
+        <button class="module-link" data-module="1"><span class="module-number">02</span><span><b>Python for data</b><small>6 lessons · 3 labs</small></span><i>○</i></button>
+        <button class="module-link" data-module="2"><span class="module-number">03</span><span><b>Cleaning & quality</b><small>5 lessons · 3 labs</small></span><i>○</i></button>
+        <button class="module-link" data-module="3"><span class="module-number">04</span><span><b>SQL & modelling</b><small>7 lessons · 4 labs</small></span><i>○</i></button>
+        <button class="module-link" data-module="4"><span class="module-number">05</span><span><b>Build an ETL</b><small>6 lessons · 3 labs</small></span><i>○</i></button>
+        <button class="module-link" data-module="5"><span class="module-number">06</span><span><b>ELT & dbt</b><small>6 lessons · 3 labs</small></span><i>○</i></button>
+        <button class="module-link" data-module="6"><span class="module-number">07</span><span><b>Orchestration</b><small>5 lessons · 2 labs</small></span><i>○</i></button>
+        <button class="module-link" data-module="7"><span class="module-number">08</span><span><b>Capstone project</b><small>4 lessons · 1 project</small></span><i>○</i></button>
+      </nav>
+      <div class="sidebar-bottom"><button class="sidebar-action" type="button">⌘ <span>Command menu</span><kbd>⌘ K</kbd></button><a href="../README.md">Back to repository ↗</a></div>
+    </aside>
+
+    <main id="classroom-main" class="class-main">
+      <header class="class-header"><div class="breadcrumb"><span>Data Engineering Foundation</span><b>/</b><strong id="breadcrumb-module">01 Fundamentals</strong></div><div class="header-actions"><button class="icon-button" aria-label="Toggle theme">◐</button><button class="profile-button" aria-label="Profil user"><span>RA</span><b>Raffi</b><i>⌄</i></button></div></header>
+      <section class="module-hero"><div><span class="module-kicker" id="module-kicker">MODULE 01 · FOUNDATION</span><h1 id="module-title">Understand the data.</h1><p id="module-description">Kenali dunia data engineering, role di tim data, dan perjalanan data dari aplikasi sampai menjadi insight bisnis.</p></div><div class="module-stat"><span>COMPLETION</span><strong id="module-completion">1 / 8 lessons</strong><div class="mini-progress"><i id="module-progress"></i></div></div></section>
+      <nav class="lesson-tabs" aria-label="Konten modul"><button class="lesson-tab active" data-tab="video"><span>01</span>Video</button><button class="lesson-tab" data-tab="materi"><span>02</span>Materi</button><button class="lesson-tab" data-tab="flow"><span>03</span>Flow animation</button><button class="lesson-tab" data-tab="praktik"><span>04</span>Praktik use case</button></nav>
+
+      <section class="learning-grid">
+        <div class="lesson-canvas">
+          <div class="tab-panel active" data-panel="video"><video class="embedded-video" controls preload="metadata"><source src="exports/docker-analogy-explainer.mp4" type="video/mp4">Browser kamu belum mendukung pemutaran video.</video>
+            <div class="video-player"><div class="player-top"><span><span class="live-dot"></span> LESSON 01 / INTRODUCTION</span><span>06:42</span></div><div class="player-stage"><div class="player-copy"><span class="scene-label">DATA ENGINEERING FOUNDATION</span><h2>Data tidak hilang.<br><em>Ia berpindah.</em></h2><p>Mulai dari memahami siapa yang menghasilkan data, siapa yang mengolahnya, dan siapa yang menggunakannya.</p></div><div class="player-orbit orbit-a"></div><div class="player-orbit orbit-b"></div><div class="player-node node-a">APP</div><div class="player-node node-b">DATA<br>ENGINEER</div><div class="player-node node-c">INSIGHT</div><div class="player-packet"></div></div><div class="player-controls"><button id="video-control" type="button" aria-label="Pause lesson video">Ⅱ</button><div class="player-line"><i></i></div><span>01:18 / 06:42</span><button type="button" aria-label="Toggle fullscreen">⛶</button></div></div><div class="lesson-note"><span>KEY TAKEAWAY</span><p>Data engineering adalah pekerjaan membangun sistem yang membuat data dapat ditemukan, dipercaya, dan digunakan.</p></div>
+          </div>
+
+          <div class="tab-panel" data-panel="materi"><div class="content-heading"><span class="content-kicker">READING · 08 MIN</span><h2>Siapa saja yang bekerja<br><em>di sekitar data?</em></h2><p>Data dibuat dan digunakan oleh banyak role. Memahami hubungan antar-role membantu kamu melihat mengapa data engineer perlu membangun pipeline yang rapi dan dapat diandalkan.</p></div><div class="role-table"><div class="role-row role-head"><span>ROLE</span><span>FOKUS UTAMA</span><span>OUTPUT</span></div><div class="role-row"><strong>Data Engineer</strong><span>Pipeline, storage, quality</span><b>Ready-to-use data</b></div><div class="role-row"><strong>Data Analyst</strong><span>Analisis historis</span><b>Insight & report</b></div><div class="role-row"><strong>Analytics Engineer</strong><span>SQL modelling</span><b>Trusted data model</b></div><div class="role-row"><strong>BI Developer</strong><span>KPI & dashboard</span><b>Decision interface</b></div><div class="role-row"><strong>Data Scientist</strong><span>Statistik & prediksi</span><b>Prediction model</b></div></div><div class="reading-tip"><span>GOOD TO KNOW</span><strong>Data engineer bukan “pemilik semua data”.</strong><p>Data engineer membangun jalan dan sistem agar role lain bisa menggunakan data tanpa harus memahami seluruh kompleksitas infrastrukturnya.</p></div></div>
+
+          <div class="tab-panel" data-panel="flow"><div class="flow-heading"><div><span class="content-kicker">INTERACTIVE FLOW · 01:42</span><h2>Ikuti data dari<br><em>source sampai insight.</em></h2></div><p>Klik node untuk melihat apa yang terjadi pada setiap tahap.</p></div><div class="flow-board"><div class="flow-rail"></div><div class="flow-packet packet-one"></div><div class="flow-packet packet-two"></div><button class="flow-node active" data-flow="source"><span>01</span><strong>Application</strong><small>Data lahir di sini</small></button><button class="flow-node" data-flow="engineer"><span>02</span><strong>Data engineer</strong><small>Data diproses</small></button><button class="flow-node" data-flow="consumer"><span>03</span><strong>Data consumers</strong><small>Data digunakan</small></button><button class="flow-node" data-flow="insight"><span>04</span><strong>Business impact</strong><small>Keputusan dibuat</small></button></div><div class="flow-explanation" id="flow-explanation"><span>01 / APPLICATION LAYER</span><strong>Data lahir dari aktivitas nyata.</strong><p>Transaksi, klik, stok, dan event dari aplikasi menjadi input awal pipeline.</p></div></div>
+
+          <div class="tab-panel" data-panel="praktik"><div class="practice-heading"><div><span class="content-kicker">GUIDED PRACTICE · NO CODE REQUIRED</span><h2>Bangun pipeline<br><em>operasional order.</em></h2><p>Kamu cukup memilih action. Sistem akan menjalankan proses ETL di belakang dan menampilkan hasilnya.</p></div><span class="practice-badge">LAB 01</span></div><div class="practice-layout"><div class="practice-actions"><span class="action-label">PILIH ACTION</span><button class="action-card" data-action="extract"><span>01</span><strong>Ambil data order</strong><small>Extract CSV → raw_orders</small><i>→</i></button><button class="action-card" data-action="transform"><span>02</span><strong>Bersihkan data</strong><small>Validate schema & nulls</small><i>→</i></button><button class="action-card" data-action="load"><span>03</span><strong>Muat ke warehouse</strong><small>Load silver → gold layer</small><i>→</i></button><button class="action-card" data-action="run"><span>04</span><strong>Jalankan pipeline</strong><small>Execute all steps</small><i>▶</i></button></div><div class="practice-console"><div class="console-top"><span><i></i><i></i><i></i></span><b>pipeline_run.log</b><small id="run-status">idle</small></div><div class="console-body" id="console-output"><p><span>09:41:02</span> Ready when you are. Pilih action di sebelah kiri.</p></div><div class="result-card"><span>PIPELINE OUTPUT</span><strong id="result-value">—</strong><small id="result-label">Belum ada proses dijalankan</small></div></div></div></div>
+        </div>
+        <aside class="learning-aside"><div class="aside-card next-card"><span class="aside-label">UP NEXT</span><strong>02 / Python for data</strong><p>Belajar membaca CSV dan JSON menggunakan Python serta Pandas.</p><button class="next-button" data-module-next>Next module <span>→</span></button></div><div class="aside-card checklist-card"><span class="aside-label">MODULE CHECKLIST</span><label><input type="checkbox" checked> Kenali role di tim data</label><label><input type="checkbox"> Pahami alur kerja data</label><label><input type="checkbox"> Bandingkan ETL dan ELT</label><label><input type="checkbox"> Selesaikan practice lab</label><button class="complete-button" id="complete-module">Mark module complete <span>✓</span></button></div><div class="aside-card mentor-card"><span class="mentor-avatar">NF</span><div><strong>Need a hint?</strong><p>Diskusikan materi ini bersama cohort kamu.</p><a href="#">Open discussion ↗</a></div></div></aside>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

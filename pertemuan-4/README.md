@@ -412,14 +412,14 @@ Praktik untuk bagian 03 dan 04. Satu tabel transaksi mentah dimodelkan langkah d
 - File Excel: [`studi_kasus_pemodelan_data.xlsx`](./studi_kasus_pemodelan_data.xlsx)
 - Versi Google Sheets: [Studi Kasus Pemodelan Data - Kedai Nusa (day 4)](https://docs.google.com/spreadsheets/d/1gccNGVvNtfoNTt7WdFBYbDs3u3SoG8EHlhtl0yIpUi8/edit)
 
-Ceritanya: Kedai Nusa punya 4 toko kopi di Bandung, Jakarta, dan Surabaya. Aplikasi kasirnya mengekspor 20 transaksi Desember 2026 ke satu tabel lebar. Semua data fiktif.
+Ceritanya: Kedai Nusa punya 3 toko kopi (2 di Bandung, 1 di Jakarta). Aplikasi kasirnya mengekspor 8 transaksi ke satu tabel lebar. Datanya sengaja sedikit supaya setiap tabel muat satu layar. Semua data fiktif.
 
 | Sheet | Konsep | Pertanyaan yang dijawab |
 |---|---|---|
 | `1_Raw_Transaksi` | Data mentah | Seperti apa data sebelum dimodelkan, dan apa masalahnya? |
 | `2_Fact_Table` | Fact table | Angka apa yang dicatat untuk setiap transaksi? |
 | `3_Dimension` | Dimension table | Siapa, apa, di mana, dan kapan transaksi terjadi? |
-| `4_Bridge_Table` | Bridge table | Bagaimana mencatat satu transaksi yang memakai banyak promo? |
+| `4_Bridge_Table` | Bridge table | Bagaimana mencatat satu transaksi yang memakai dua promo? |
 | `5_Junk_Dimension` | Junk dimension | Ke mana flag kecil seperti metode bayar dan channel disimpan? |
 | `6_Aggregate` | Aggregate table | Bagaimana dashboard harian tidak menghitung ulang semua transaksi? |
 | `7_Star_Schema` | Star schema | Bagaimana semua tabel di atas terhubung? |

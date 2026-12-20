@@ -23,6 +23,7 @@ Dari data kotor jadi data siap analisis: cleaning, arsitektur data, dan pemodela
 |---|---|
 | `data/penjualan_mentah.csv` | Data mentah dari slide "sebelum dan sesudah cleaning" |
 | `contoh_cleaning.py` | Kode pandas yang mengubah data mentah itu jadi data bersih |
+| `studi_kasus_pemodelan_data.xlsx` | Studi kasus Kedai Nusa: data mentah dimodelkan jadi fact, dimension, bridge, junk, aggregate, star, snowflake, galaxy, dan One Big Table |
 
 ---
 
@@ -401,3 +402,30 @@ Tahap awal menentukan kualitas data yang masuk ke warehouse atau lakehouse.
 **Quality gates (cek kualitas data):** schema · missing values · duplicate · type · grain · join key.
 
 Cleaning yang kita bahas di awal sesi terjadi di layer **Silver**.
+
+---
+
+## Studi Kasus: Pemodelan Data Kedai Nusa
+
+Praktik untuk bagian 03 dan 04. Satu tabel transaksi mentah dimodelkan langkah demi langkah, satu konsep per sheet.
+
+- File Excel: [`studi_kasus_pemodelan_data.xlsx`](./studi_kasus_pemodelan_data.xlsx)
+- Versi Google Sheets: [Studi Kasus Pemodelan Data - Kedai Nusa (day 4)](https://docs.google.com/spreadsheets/d/1gccNGVvNtfoNTt7WdFBYbDs3u3SoG8EHlhtl0yIpUi8/edit)
+
+Ceritanya: Kedai Nusa punya 4 toko kopi di Bandung, Jakarta, dan Surabaya. Aplikasi kasirnya mengekspor 20 transaksi Desember 2026 ke satu tabel lebar. Semua data fiktif.
+
+| Sheet | Konsep | Pertanyaan yang dijawab |
+|---|---|---|
+| `1_Raw_Transaksi` | Data mentah | Seperti apa data sebelum dimodelkan, dan apa masalahnya? |
+| `2_Fact_Table` | Fact table | Angka apa yang dicatat untuk setiap transaksi? |
+| `3_Dimension` | Dimension table | Siapa, apa, di mana, dan kapan transaksi terjadi? |
+| `4_Bridge_Table` | Bridge table | Bagaimana mencatat satu transaksi yang memakai banyak promo? |
+| `5_Junk_Dimension` | Junk dimension | Ke mana flag kecil seperti metode bayar dan channel disimpan? |
+| `6_Aggregate` | Aggregate table | Bagaimana dashboard harian tidak menghitung ulang semua transaksi? |
+| `7_Star_Schema` | Star schema | Bagaimana semua tabel di atas terhubung? |
+| `8_Snowflake_Schema` | Snowflake schema | Bagaimana kalau dimension dipecah lagi supaya tidak ada teks dobel? |
+| `9_Galaxy_Schema` | Galaxy schema | Bagaimana kalau ada proses bisnis kedua (pengiriman)? |
+| `10_One_Big_Table` | One Big Table | Bagaimana kalau semua kolom disatukan supaya tanpa join? |
+| `11_Perbandingan` | Perbandingan | Pertanyaan yang sama dijawab dengan tiap model: apa bedanya? |
+
+Hampir semua tabel hasil dibangun dengan rumus dari sheet sebelumnya. Klik sebuah sel untuk melihat asal angkanya. Di sheet `11_Perbandingan`, ganti nama kota di sel kuning: total penjualan dari raw, star schema, snowflake schema, dan OBT selalu sama, yang berbeda hanya jumlah join-nya.

@@ -14,7 +14,7 @@ Dari nol: kenalan dengan Python sampai mengolah tabel pakai pandas.
 |---|---|---|
 | 01 | Kenalan dengan Python | Python itu apa, file `.py` vs `.ipynb`, Google Colab, dan pemakaiannya di dunia kerja |
 | 02 | Dasar Python | Variabel, tipe data, list, dictionary, `if`, `for`, dan fungsi |
-| 03 | Mengolah Data dengan pandas | Baca, intip, saring, bersihkan, kelompokkan, dan simpan tabel |
+| 03 | Mengolah Data dengan pandas | Library, baca, intip, saring, bersihkan, kelompokkan, dan simpan tabel |
 | 04 | Mini ETL, Kuis & Tugas | Menggabungkan semuanya jadi ETL kecil, kenalan dengan error, dan tugas |
 
 ## Isi Folder
@@ -348,6 +348,68 @@ Hasil: `45000.0`
 ---
 
 ## 03 — Mengolah Data dengan pandas
+
+### Library = Aplikasi Tambahan untuk Python
+
+Mau edit foto di HP? Install aplikasinya dulu. Library juga begitu: kumpulan kode siap pakai buatan orang lain. Kita tidak perlu menulis semuanya dari nol, tinggal panggil lalu pakai.
+
+```python
+import math
+akar = math.sqrt(16)
+print(akar)
+print(math.pi)
+```
+
+Hasil:
+
+```text
+4.0
+3.141592653589793
+```
+
+- `import math` → panggil library `math` (bawaan Python).
+- `akar = math.sqrt(16)` → pakai alat `sqrt` (akar kuadrat) milik `math`.
+- `print(akar)` → tampilkan hasilnya.
+
+Tanda titik (`.`) artinya "milik": `math.sqrt` = alat `sqrt` milik library `math`. Nanti `pd.read_csv` = alat `read_csv` milik pandas.
+
+### Cara Pakai Library: Cari, Install, Import, Pakai
+
+1. **Cari** — library Python dikumpulkan di [pypi.org](https://pypi.org), mirip Play Store.
+2. **Install** — ketik `pip install pandas` di terminal. Cukup sekali per komputer.
+3. **Import** — tulis `import pandas as pd` di baris paling atas file.
+4. **Pakai** — panggil alatnya lewat nama panggilan: `pd.read_csv()`.
+
+```python
+import pandas as pd     # works
+import pandaz as pd     # typo
+```
+
+Hasil baris kedua:
+
+```text
+ModuleNotFoundError: No module named 'pandaz'
+```
+
+`ModuleNotFoundError` muncul kalau nama library salah ketik atau library-nya belum di-install.
+
+| Jenis | Contoh | Cara pakai |
+|---|---|---|
+| Library bawaan | `math`, `datetime` | Sudah ikut Python, langsung `import` |
+| Library tambahan | `pandas`, `requests` | `pip install` dulu, baru `import` |
+
+Di Colab, pandas sudah terpasang. Kalau butuh library lain, ketik `!pip install nama_library` di sel (tanda `!` artinya perintah terminal).
+
+### Library yang Sering Dipakai Data Engineer
+
+| Library | Kegunaan | Dipakai di |
+|---|---|---|
+| pandas | Baca, bersihkan, dan hitung tabel seperti di Excel | Pertemuan ini |
+| requests | Mengambil data dari API di internet, misalnya data cuaca atau kurs | — |
+| SQLAlchemy | Menyambungkan Python ke database seperti PostgreSQL | [Pertemuan 5](../pertemuan-5/) |
+| Dagster | Menjadwalkan pipeline supaya jalan sendiri setiap hari | [Pertemuan 6](../pertemuan-6/) |
+
+Semua library ini gratis, dan cara install-nya sama: `pip install nama_library`.
 
 ### pandas = Excel di dalam Python
 

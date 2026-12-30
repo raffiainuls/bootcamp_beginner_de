@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: stg_facilities
+    columns:
+      - name: facility_id
+        tests: [unique, not_null]
+  - name: stg_products
+    columns:
+      - name: product_id
+        tests: [unique, not_null]
+  - name: stg_inventory
+    columns:
+      - name: facility_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_facilities')
+                field: facility_id
+      - name: product_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+  - name: stg_requests
+    columns:
+      - name: request_id
+        tests: [unique, not_null]
+      - name: requester_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_facilities')
+                field: facility_id

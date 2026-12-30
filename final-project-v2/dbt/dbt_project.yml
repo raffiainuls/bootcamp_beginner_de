@@ -1,0 +1,15 @@
+name: transjakarta_analytics
+version: "1.0.0"
+config-version: 2
+profile: transjakarta_analytics
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+models:
+  transjakarta_analytics:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table

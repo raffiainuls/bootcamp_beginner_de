@@ -1,0 +1,4 @@
+id,code,name,material_type_id,unit_of_consumption_id,unit_of_distribution_id,is_managed_in_batch,status,created_at,updated_at
+1000,MAT-1000,Vaksin A,1,1,1,1,1,2026-01-01 08:00:00,2026-01-01 08:00:00
+1001,MAT-1001,Syringe,2,2,2,1,1,2026-01-01 08:00:00,2026-01-01 08:00:00
+1002,MAT-1002,Safety box,2,3,3,0,1,2026-01-01 08:00:00,2026-01-01 08:00:00

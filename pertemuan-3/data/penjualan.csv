@@ -1,0 +1,11 @@
+tanggal,kota,produk,jumlah,harga
+2026-12-01,Bandung,Kopi,2,25000
+2026-12-01,Jakarta,Teh,1,15000
+2026-12-01,Surabaya,Roti,4,12000
+2026-12-02, bandung,Kopi,3,25000
+2026-12-02,Jakarta,,2,12000
+2026-12-02,Jakarta,Teh,2,15000
+2026-12-02,Jakarta,Teh,2,15000
+2026-12-03,SURABAYA,Kopi,1,25000
+2026-12-03,Bandung,Teh,5,15000
+2026-12-03,Jakarta,Kopi,2,25000

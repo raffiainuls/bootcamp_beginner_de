@@ -36,12 +36,12 @@ Bootcamp ini membahas dasar-dasar data engineering secara bertahap, mulai dari p
 
 | Pertemuan | Fokus Pembelajaran | Dokumentasi |
 |---|---|---|
-| 1 | Pengenalan Data Engineering | [README Pertemuan 1](./pertemuan-1/README.md) |
-| 2 | Python untuk Data Engineering | [README Pertemuan 2](./pertemuan-2/README.md) |
-| 3 | Data Cleaning & Transformation | [README Pertemuan 3](./pertemuan-3/README.md) |
-| 4 | Database & SQL Integration | [README Pertemuan 4](./pertemuan-4/README.md) |
-| 5 | Data Pipeline Automation | [README Pertemuan 5](./pertemuan-5/README.md) |
-| 6 | Orkestrasi dan Scheduler Pipeline ELT | [README Pertemuan 6](./pertemuan-6/README.md) |
+| 1 | Fundamental Data Engineering | [README Pertemuan 1](./pertemuan-1/README.md) |
+| 2 | Konsep ETL: ETL, ELT, EtLT, Reverse ETL, dan pola lainnya | [README Pertemuan 2](./pertemuan-2/README.md) |
+| 3 | Python untuk Pengolahan Data | [README Pertemuan 3](./pertemuan-3/README.md) |
+| 4 | Data Cleaning & Transformation | [README Pertemuan 4](./pertemuan-4/README.md) |
+| 5 | Database & SQL Integration | [README Pertemuan 5](./pertemuan-5/README.md) |
+| 6 | Data Pipeline Automation: ELT + dbt + Dagster | [README Pertemuan 6](./pertemuan-6/README.md) |
 | 7 | Presentasi Final Project & Best Practices | [README Pertemuan 7](./pertemuan-7/README.md) |
 
 > Topik pertemuan dapat disesuaikan dengan silabus dan pelaksanaan bootcamp.
@@ -71,6 +71,15 @@ _Flow final project: file CSV diproses dengan Python, dijadwalkan oleh sistem or
 - Menjalankan pipeline secara terjadwal.
 - Menyimpan hasil pipeline ke database analitik.
 - Menyusun laporan dan presentasi hasil project.
+
+### Contoh Final Project
+
+| Contoh | Sumber data | Folder |
+|---|---|---|
+| v1 — YouTube Trending Analytics | File CSV statis | [final-project](./final-project/README.md) |
+| v2 — TransJakarta Service Analytics | Feed jadwal GTFS TransJakarta yang diunduh lewat HTTP, dimuat hanya saat versinya berubah | [final-project-v2](./final-project-v2/README.md) |
+
+Contoh v2 dimulai dari [analisis kebutuhan analyst](./final-project-v2/docs/analisis-kebutuhan.md) sebelum pipeline dibangun. Gunakan dokumen itu sebagai contoh langkah pertama final project.
 
 ## Cara Menggunakan Repository
 
@@ -102,7 +111,8 @@ Teknologi dapat berkembang sesuai kebutuhan bootcamp. Beberapa teknologi yang di
 - Python
 - Pandas
 - ETL dan data pipeline
-- Orkestrasi workflow dasar
+- dbt untuk transformasi data
+- Dagster untuk orkestrasi dan penjadwalan pipeline
 
 ## Status Pembelajaran
 

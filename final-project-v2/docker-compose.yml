@@ -1,0 +1,91 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: transjakarta-clickhouse
+    environment:
+      CLICKHOUSE_USER: clickhousedev
+      CLICKHOUSE_PASSWORD: adminpass123
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "28123:8123"
+      - "29000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --query 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  dagster-webserver:
+    build:
+      context: .
+      dockerfile: orchestration/Dockerfile
+    container_name: transjakarta-dagster-webserver
+    command: >-
+      dagster-webserver -h 0.0.0.0 -p 3000
+      -w /workspace/final-project-v2/orchestration/workspace.yaml
+    environment: &dagster-env
+      DAGSTER_HOME: /opt/dagster/dagster_home
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_USER: clickhousedev
+      CLICKHOUSE_PASSWORD: adminpass123
+    ports:
+      - "23000:3000"
+    volumes: &dagster-volumes
+      - .:/workspace/final-project-v2
+      - dagster_home:/opt/dagster/dagster_home
+      - ./orchestration/dagster.yaml:/opt/dagster/dagster_home/dagster.yaml:ro
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    # The daemon waits for this check, so only the webserver creates Dagster's storage on a fresh volume.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/server_info')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  dagster-daemon:
+    build:
+      context: .
+      dockerfile: orchestration/Dockerfile
+    container_name: transjakarta-dagster-daemon
+    command: >-
+      dagster-daemon run
+      -w /workspace/final-project-v2/orchestration/workspace.yaml
+    environment: *dagster-env
+    volumes: *dagster-volumes
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      dagster-webserver:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: dashboard/Dockerfile
+    container_name: transjakarta-dashboard
+    environment:
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_USER: clickhousedev
+      CLICKHOUSE_PASSWORD: adminpass123
+    ports:
+      - "28080:8000"
+    volumes:
+      - ./dashboard:/app/dashboard
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  clickhouse_data:
+  dagster_home:

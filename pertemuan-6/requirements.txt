@@ -1,0 +1,14 @@
+# Extract & Load
+pandas>=2.0,<3
+psycopg2-binary>=2.9,<3
+clickhouse-connect>=0.7,<1
+python-dotenv>=1.0,<2
+
+# Transform
+dbt-core>=1.10,<2
+dbt-clickhouse>=1.9,<2
+
+# Automation
+dagster>=1.9,<2
+dagster-webserver>=1.9,<2
+dagster-dbt>=0.25

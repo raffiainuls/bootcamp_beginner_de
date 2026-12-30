@@ -1,0 +1,48 @@
+Sesi,Topik,Subtopik / Materi,Output Peserta,Ide Demo,Ide Tools,Ide Tugas,
+1,Pengenalan Data Engineering,"- Konsep data engineering
+- Peran data engineer
+- Alur ETL (Extract, Transform, Load)","- Memahami peran data engineer
+- Mengetahui konsep ETL","- Visualisasi alur ETL sederhana
+- Diskusi pipeline data",Jupyter Notebook (diagram/markdown),,
+2,Python untuk Data Engineering,"- Python dasar untuk data
+- Library Pandas & NumPy
+- Membaca file CSV/JSON","- Mengolah data dengan Python
+- Membaca & transformasi data sederhana","- Membaca dataset CSV
+- Transformasi kolom dengan Pandas","Python, Jupyter Notebook","Tugas: 
+Membaca dataset CSV sederhana, lakukan transformasi (rename kolom, filter data, hitung rata-rata).",
+3,Data Cleaning & Transformation,"- Handling missing values
+- Normalisasi & encoding
+- Data wrangling","- Membersihkan data
+- Melakukan transformasi data","- Membersihkan dataset dengan Pandas
+- Encoding kategori","Python, Jupyter Notebook",,
+4,Database & SQL Integration,"- Koneksi Python ke SQLite
+- Query dasar SELECT, JOIN
+- Menyimpan hasil transformasi","- Menghubungkan Python dengan database
+- Menyimpan data hasil transformasi","- Koneksi Python ke SQLite
+- Eksekusi query sederhana","Python, Jupyter Notebook (SQLite)","Tugas: 
+Buat database sederhana, simpan hasil transformasi data dari Pandas ke tabel SQL.",
+5,Data Pipeline Automation,"- Konsep pipeline
+- Script ETL sederhana
+- Simulasi scheduling","- Membuat pipeline ETL sederhana
+- Menjalankan automasi","- Script ETL sederhana dengan Python
+- Simulasi scheduling manual","Python, Jupyter Notebook",,
+6,Advanced ETL & Final Project Briefing,"- Review materi ETL
+- Advanced transformasi (grouping, aggregation)
+- Instruksi final project
+- Tips penyusunan laporan & PPT","- Memahami ruang lingkup final project
+- Mampu membuat transformasi lebih kompleks
+- Menyusun rancangan proyek simulasi","- Demo grouping & aggregation dengan Pandas
+- Diskusi rancangan pipeline individu
+- Contoh laporan & PPT","Python, Jupyter Notebook","Instruksi Final Project: 
+Peserta individu membuat proyek simulasi data pipeline. 
+
+Harus:
+1. Membuat pipeline sederhana (Extract dari CSV, Transform dengan Pandas, Load ke database SQLite).
+2. Menambahkan minimal 2 transformasi (misalnya grouping & aggregation).
+3. Menyusun hasil dalam bentuk Dokumen Laporan dan PPT.","Format Laporan:
+https://docs.google.com/document/d/12W317DShxq5AspQDFgn4BuGH0IOLc9JsMkwVdGP79uk/edit?tab=t.0"
+7,Presentasi Final Project & Best Practices,"- Presentasi proyek individu
+- Best practices data engineering
+- Diskusi tantangan","- Menyajikan hasil proyek
+- Memahami praktik terbaik","- Presentasi pipeline data
+- Review laporan & PPT","Python, Jupyter Notebook",Presentasi Final Project,

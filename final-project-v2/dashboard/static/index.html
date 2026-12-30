@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dashboard layanan TransJakarta dari feed GTFS, berbasis ClickHouse.">
+  <title>TransJakarta Service Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigasi dashboard">
+      <a class="brand" href="#overview" aria-label="Beranda dashboard">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 17v3m8-3v3"/><circle cx="8" cy="14" r=".8"/><circle cx="16" cy="14" r=".8"/></svg>
+        </span>
+        <span><strong>Transit</strong><small>Service analytics</small></span>
+      </a>
+
+      <nav class="nav-list">
+        <a class="nav-link active" href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg><span>Ringkasan</span></a>
+        <a class="nav-link" href="#service-types"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V9m8 10V5m8 14v-7"/></svg><span>Jenis layanan</span></a>
+        <a class="nav-link" href="#hourly"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Frekuensi per jam</span></a>
+        <a class="nav-link" href="#routes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12-10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M8 17h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg><span>Rute</span></a>
+        <a class="nav-link" href="#stations"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Halte</span></a>
+        <a class="nav-link" href="#changes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg><span>Perubahan feed</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="warehouse-status"><span class="status-dot"></span><span><strong>Warehouse online</strong><small>ClickHouse · Gold layer</small></span></div>
+        <a class="api-link" href="/docs" target="_blank" rel="noreferrer">Buka API docs<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5"/></svg></a>
+      </div>
+    </aside>
+
+    <main id="main-content" tabindex="-1">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">TransJakarta · GTFS feed</p>
+          <h1>Jangkauan &amp; frekuensi layanan</h1>
+          <p class="header-copy">Berapa rute, halte, dan keberangkatan yang direncanakan, kapan bus paling sering lewat, dan halte mana yang menjadi simpul.</p>
+        </div>
+        <div class="header-actions">
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Aktifkan mode gelap" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <button class="primary-button" id="refresh-button" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+            <span>Refresh data</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="filter-panel" aria-labelledby="filter-heading">
+        <div class="filter-heading-wrap">
+          <div><p class="section-kicker">Filter</p><h2 id="filter-heading">Jenis layanan</h2></div>
+          <span id="feed-label" class="updated-label">Menyiapkan data…</span>
+        </div>
+        <form id="filter-form" class="filters single">
+          <label>Jenis layanan<select id="service-select"><option value="">Semua jenis layanan</option></select></label>
+          <button class="primary-button filter-button" type="submit">Terapkan filter</button>
+        </form>
+      </section>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden>
+        <div><strong>Data belum dapat dimuat</strong><span id="error-message">Periksa koneksi API dan ClickHouse.</span></div>
+        <button id="retry-button" type="button">Coba lagi</button>
+      </div>
+
+      <section id="overview" class="section-block" aria-labelledby="overview-heading">
+        <div class="section-heading"><div><p class="section-kicker">Ringkasan</p><h2 id="overview-heading">Layanan pada versi feed terbaru</h2></div><p id="overview-summary" class="section-summary">Menghitung indikator utama…</p></div>
+        <div class="kpi-grid five" aria-live="polite">
+          <article class="kpi-card"><div class="kpi-icon blue"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 17h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg></div><div><span>Rute</span><strong id="kpi-routes">—</strong><small>Jumlah rute</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon violet"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/></svg></div><div><span>Halte dilayani</span><strong id="kpi-stations">—</strong><small>Halte induk + halte biasa</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon amber"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div><span>Keberangkatan</span><strong id="kpi-departures">—</strong><small>Per hari kerja (perkiraan)</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon teal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></div><div><span>Rute gratis</span><strong id="kpi-free">—</strong><small>Tarif Rp0</small></div></article>
+          <article class="kpi-card"><div class="kpi-icon blue"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></div><div><span>Beroperasi malam</span><strong id="kpi-night">—</strong><small>Rute dengan keberangkatan ≥ 22:00</small></div></article>
+        </div>
+      </section>
+
+      <section id="service-types" class="section-block two-column" aria-labelledby="service-heading">
+        <article class="chart-card">
+          <div class="card-header"><div><p class="section-kicker">Pertanyaan 1 &amp; 6</p><h2 id="service-heading">Keberangkatan per jenis layanan</h2><p>Perkiraan keberangkatan pada hari kerja, Sabtu, dan Minggu.</p></div></div>
+          <div class="chart-wrap tall"><canvas id="service-chart" role="img" aria-label="Grafik keberangkatan per jenis layanan"></canvas></div>
+        </article>
+        <article class="table-card">
+          <div class="card-header"><div><p class="section-kicker">Detail</p><h2>Rute, halte, dan tarif</h2><p>Tarif kosong = rute tidak punya aturan tarif di feed.</p></div></div>
+          <div class="table-scroll">
+            <table><thead><tr><th>Jenis</th><th class="num">Rute</th><th class="num">Halte</th><th class="num">Tarif</th><th class="num">Gratis</th></tr></thead><tbody id="service-table-body"><tr><td colspan="5">Memuat data…</td></tr></tbody></table>
+          </div>
+        </article>
+      </section>
+
+      <section id="hourly" class="section-block chart-grid-wide" aria-labelledby="hourly-heading">
+        <article class="chart-card wide-card">
+          <div class="card-header"><div><p class="section-kicker">Pertanyaan 2 &amp; 3</p><h2 id="hourly-heading">Keberangkatan per jam</h2><p>Jumlah bus yang berangkat setiap jam, hari kerja vs akhir pekan.</p></div><span class="metric-badge">0–23</span></div>
+          <div class="chart-wrap"><canvas id="hourly-chart" role="img" aria-label="Grafik keberangkatan per jam"></canvas></div>
+          <p class="chart-summary" id="hourly-summary">Grafik akan diperbarui setelah data dimuat.</p>
+        </article>
+      </section>
+
+      <section id="routes" class="section-block" aria-labelledby="routes-heading">
+        <article class="table-card">
+          <div class="card-header"><div><p class="section-kicker">Pertanyaan 2, 3 &amp; 5</p><h2 id="routes-heading">Ringkasan rute</h2><p>Panjang lintasan, waktu tempuh, jam operasional, dan jumlah keberangkatan per rute.</p></div><span class="metric-badge accent" id="route-count-badge">—</span></div>
+          <div class="table-tools">
+            <input id="route-search" type="search" placeholder="Cari kode atau nama rute…" aria-label="Cari rute">
+            <select id="route-sort" aria-label="Urutkan rute">
+              <option value="departures_weekday">Keberangkatan terbanyak</option>
+              <option value="route_length_km">Lintasan terpanjang</option>
+              <option value="station_count">Halte terbanyak</option>
+              <option value="avg_speed_kmh">Kecepatan terendah</option>
+              <option value="route_short_name">Kode rute</option>
+            </select>
+          </div>
+          <div class="table-scroll tall">
+            <table>
+              <thead><tr><th>Rute</th><th>Nama</th><th>Jenis</th><th class="num">Tarif</th><th class="num">Halte</th><th class="num">Km</th><th class="num">Menit</th><th class="num">Km/jam</th><th>Operasi</th><th class="num">Hari kerja</th><th class="num">Jam tersibuk</th></tr></thead>
+              <tbody id="route-table-body"><tr><td colspan="11">Memuat data…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="stations" class="section-block two-column" aria-labelledby="stations-heading">
+        <article class="chart-card">
+          <div class="card-header"><div><p class="section-kicker">Pertanyaan 4</p><h2 id="stations-heading">Peta halte</h2><p>Biru: 1–3 rute, oranye: 4–7 rute, merah: 8 rute atau lebih. Klik titik untuk detail.</p></div></div>
+          <div id="station-map" class="map-wrap" role="img" aria-label="Peta halte yang dilayani"></div>
+        </article>
+        <article class="table-card">
+          <div class="card-header"><div><p class="section-kicker">Simpul</p><h2>10 halte dengan rute terbanyak</h2><p>Bus per hari kerja = perkiraan bus yang berhenti.</p></div></div>
+          <div class="table-scroll">
+            <table><thead><tr><th>#</th><th>Halte</th><th class="num">Rute</th><th class="num">Bus/hari</th></tr></thead><tbody id="hub-table-body"><tr><td colspan="4">Memuat data…</td></tr></tbody></table>
+          </div>
+        </article>
+      </section>
+
+      <section id="changes" class="section-block" aria-labelledby="changes-heading">
+        <article class="table-card">
+          <div class="card-header"><div><p class="section-kicker">Pertanyaan 7</p><h2 id="changes-heading">Perubahan antar versi feed</h2><p>Rute dan halte yang ditambah, dihapus, atau berubah dibanding versi sebelumnya.</p></div></div>
+          <div id="changes-content"><p class="empty-state">Memuat data…</p></div>
+        </article>
+      </section>
+
+      <section class="section-block" aria-labelledby="notes-heading">
+        <article class="table-card">
+          <div class="card-header"><div><p class="section-kicker">Baca sebelum menyimpulkan</p><h2 id="notes-heading">Keterbatasan data</h2></div></div>
+          <ul class="note-list">
+            <li>Data adalah jadwal rencana dari feed GTFS, bukan realisasi perjalanan bus.</li>
+            <li>Jumlah keberangkatan adalah perkiraan dari headway pada tabel frequencies.</li>
+            <li>Banyak rute ditulis dengan headway yang sama sepanjang hari, sehingga jam sibuk tidak selalu terlihat.</li>
+            <li>Tidak ada data penumpang dan tidak ada wilayah administratif (kota/kecamatan) pada halte.</li>
+          </ul>
+        </article>
+      </section>
+
+      <footer><p>Data pipeline: GTFS zip → ClickHouse bronze → dbt silver/gold → FastAPI.</p><p>Final project v2 · Nusacodes Data Engineering</p></footer>
+    </main>
+  </div>
+</body>
+</html>

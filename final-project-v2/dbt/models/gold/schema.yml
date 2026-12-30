@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: mart_route_summary
+    description: Satu baris per rute pada versi feed terbaru.
+    columns:
+      - name: route_id
+        tests: [not_null, unique]
+      - name: service_type
+        description: Jenis layanan.
+        tests: [not_null]
+      - name: fare_idr
+        description: Tarif dalam rupiah. Kosong (NULL) kalau rute tidak punya aturan tarif di feed.
+      - name: is_free
+        description: 1 kalau tarifnya 0 (gratis).
+      - name: trip_variants
+        description: Jumlah varian perjalanan (arah dan pola berhenti) milik rute.
+      - name: station_count
+        description: Jumlah halte berbeda yang dilewati (platform dihitung sebagai halte induknya).
+      - name: route_length_km
+        description: Panjang lintasan varian terpanjang, dihitung dari titik-titik shape.
+      - name: avg_travel_time_min
+        description: Rata-rata waktu tempuh terjadwal dari halte pertama sampai halte terakhir.
+      - name: avg_speed_kmh
+        description: Kecepatan rata-rata terjadwal, total jarak dibagi total waktu tempuh.
+      - name: first_departure
+        description: Jam keberangkatan pertama (HH:MM) dari service yang aktif.
+      - name: last_departure
+        description: Jam keberangkatan terakhir (HH:MM).
+      - name: runs_after_22
+        description: 1 kalau masih ada keberangkatan pukul 22:00 atau lebih.
+      - name: departures_weekday
+        description: Perkiraan jumlah keberangkatan pada hari kerja (Senin sebagai contoh hari kerja).
+      - name: departures_saturday
+        description: Perkiraan jumlah keberangkatan pada hari Sabtu.
+      - name: departures_sunday
+        description: Perkiraan jumlah keberangkatan pada hari Minggu.
+      - name: peak_hour_weekday
+        description: Jam dengan keberangkatan terbanyak pada hari kerja (0-23). Kalau seri, diambil jam paling awal.
+      - name: peak_departures_per_hour
+        description: Jumlah keberangkatan pada jam tersibuk hari kerja.
+
+  - name: mart_route_hourly_frequency
+    description: Jumlah keberangkatan per rute, tipe hari, dan jam.
+    columns:
+      - name: route_id
+        tests: [not_null]
+      - name: day_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Hari kerja', 'Sabtu', 'Minggu']
+      - name: hour
+        description: Jam keberangkatan 0-23.
+        tests: [not_null]
+      - name: departures
+        description: Jumlah bus yang berangkat pada jam tersebut.
+
+  - name: mart_service_type_summary
+    description: Ringkasan per jenis layanan.
+    columns:
+      - name: service_type
+        tests: [not_null, unique]
+      - name: station_count
+        description: Jumlah halte berbeda yang dilayani jenis layanan ini.
+      - name: free_routes
+        description: Jumlah rute dengan tarif 0.
+      - name: routes_without_fare
+        description: Jumlah rute yang tidak punya aturan tarif di feed.
+
+  - name: mart_stop_connectivity
+    description: Satu baris per halte induk yang dilewati minimal satu rute.
+    columns:
+      - name: station_id
+        tests: [not_null, unique]
+      - name: lat
+        tests: [not_null]
+      - name: lon
+        tests: [not_null]
+      - name: platform_count
+        description: Jumlah platform di bawah halte induk ini.
+      - name: route_count
+        description: Jumlah rute berbeda yang berhenti di halte ini.
+      - name: route_list
+        description: Daftar kode rute yang berhenti, dipisah koma.
+      - name: buses_per_weekday
+        description: Perkiraan jumlah bus yang berhenti di halte ini pada hari kerja.
+
+  - name: mart_feed_changes
+    description: Rute dan halte yang ditambah, dihapus, atau berubah antara dua versi feed terbaru. Kosong kalau baru ada satu versi.
+    columns:
+      - name: change_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Ditambah', 'Dihapus', 'Berubah']

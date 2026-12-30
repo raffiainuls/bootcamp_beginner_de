@@ -1,0 +1,5 @@
+id,code,name,entity_type_id,parent_entity_id,is_vendor,status,created_at,updated_at
+1,PROV-01,Dinkes Prov,1,,0,1,2026-01-01 08:00:00,2026-01-01 08:00:00
+2,KAB-01,Dinkes Kab,2,1,1,1,2026-01-01 08:00:00,2026-01-01 08:00:00
+3,PKM-01,PKM Melati,3,2,0,1,2026-01-01 08:00:00,2026-01-01 08:00:00
+4,PKM-02,PKM Mawar,3,2,0,1,2026-01-01 08:00:00,2026-01-01 08:00:00

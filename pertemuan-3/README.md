@@ -4,6 +4,23 @@
 
 - [Bootcamp Data Engineering Nusacodes day3 (PDF)](./Bootcamp%20Data%20Engineering%20Nusacodes%20day3.pdf)
 
+## Link Google Colab
+
+| Notebook | Buka di Colab | Versi `.py` |
+|---|---|---|
+| Materi day 3 | [Buka `materi_day3.ipynb`](https://colab.research.google.com/github/raffiainuls/bootcamp_beginner_de/blob/main/pertemuan-3/materi_day3.ipynb) | [`materi_day3.py`](./materi_day3.py) |
+| Tugas 3 | [Buka `tugas3.ipynb`](https://colab.research.google.com/github/raffiainuls/bootcamp_beginner_de/blob/main/pertemuan-3/tugas3.ipynb) | [`tugas3.py`](./tugas3.py) |
+
+Setelah notebook terbuka, klik **File → Save a copy in Drive** dulu supaya perubahanmu tersimpan. Data `penjualan.csv` dibuat oleh sel di dalam notebook, jadi tidak perlu upload apa pun.
+
+Versi `.py` isinya sama, untuk yang mau menjalankan di laptop:
+
+```bash
+cd pertemuan-3
+pip install pandas
+python materi_day3.py
+```
+
 ## Topik
 
 Dari nol: kenalan dengan Python sampai mengolah tabel pakai pandas.
@@ -22,10 +39,12 @@ Dari nol: kenalan dengan Python sampai mengolah tabel pakai pandas.
 | File | Isi |
 |---|---|
 | `materi_day3.ipynb` | Semua contoh kode dari slide, urut dari atas ke bawah, untuk diikuti di Google Colab |
+| `materi_day3.py` | Isi yang sama dengan `materi_day3.ipynb`, dalam bentuk script untuk dijalankan di laptop |
 | `data/penjualan.csv` | Data penjualan contoh (10 baris) yang dipakai sepanjang sesi |
 | `mini_etl.py` | Mini ETL dari slide dalam bentuk satu file `.py` |
 | `pipeline_penjualan/` | Mini ETL yang sama, dipecah jadi `extract.py`, `transform.py`, `load.py`, dan `main.py` seperti project di kantor |
 | `tugas3.ipynb` | Notebook Tugas 3 untuk dibuka di Google Colab |
+| `tugas3.py` | Isi yang sama dengan `tugas3.ipynb`, dalam bentuk script untuk dijalankan di laptop |
 
 ---
 
@@ -149,7 +168,7 @@ Halo, Nusacodes!
 
 Tidak perlu install apa pun. Cukup browser, internet, dan akun Google. Notebook tersimpan otomatis di Google Drive.
 
-Untuk mengikuti sesi, buka [`materi_day3.ipynb`](./materi_day3.ipynb) di Colab (**File → Upload notebook**). Isinya semua contoh kode dari slide, urut dari atas ke bawah.
+Untuk mengikuti sesi, buka [`materi_day3.ipynb` di Colab](https://colab.research.google.com/github/raffiainuls/bootcamp_beginner_de/blob/main/pertemuan-3/materi_day3.ipynb). Isinya semua contoh kode dari slide, urut dari atas ke bawah.
 
 ### Di Dunia Kerja: Pipeline Pakai File `.py`
 
@@ -642,7 +661,7 @@ Soal B paling sering menjebak: angka di dalam tanda kutip adalah teks, jadi `+` 
 
 **Tugas 3: Jalankan dan Jelaskan.** Jalankan notebook Colab-nya, lalu jelaskan setiap langkah dalam satu dokumen.
 
-1. **Buka notebook** — buka link notebook Tugas 3 dari mentor, lalu klik **File → Save a copy in Drive** supaya punya salinan sendiri. Notebook yang sama juga ada di folder ini: [`tugas3.ipynb`](./tugas3.ipynb) (di Colab: **File → Upload notebook**).
+1. **Buka notebook** — buka [`tugas3.ipynb` di Colab](https://colab.research.google.com/github/raffiainuls/bootcamp_beginner_de/blob/main/pertemuan-3/tugas3.ipynb), lalu klik **File → Save a copy in Drive** supaya punya salinan sendiri. Kalau link-nya bermasalah, download [`tugas3.ipynb`](./tugas3.ipynb) dari folder ini, lalu di Colab pilih **File → Upload notebook**.
 2. **Jalankan sel satu per satu** — klik sel paling atas, tekan **Shift + Enter**, lanjut ke bawah. Perhatikan hasil yang muncul.
 3. **Ubah hal kecil** — di sel bertanda `UBAH DI SINI`, ganti angka atau nama kotanya, jalankan lagi, lalu lihat bedanya.
 4. **Tulis penjelasannya** — di dokumen, jelaskan tiap langkah pakai kata-katamu sendiri. Pertanyaan pemandunya ada di notebook.
